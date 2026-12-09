@@ -168,19 +168,20 @@ async function loadCommunity(){
  $("communityName").textContent="r/"+c.name;$("communityDescription").textContent=c.description;
  $("communityOpen").href=c.url;$("communityFeed").innerHTML='<div class="community-status">Topluluk gönderileri yükleniyor…</div>';
  try{
-  const response=await fetch("https://www.reddit.com/r/"+encodeURIComponent(key)+"/hot.json?limit=12&raw_json=1",{headers:{"Accept":"application/json"}});
-  if(!response.ok)throw new Error("Reddit yanıtı: "+response.status);
-  const data=await response.json(),posts=data?.data?.children||[];
+  const response=await fetch("/api/reddit?subreddit="+encodeURIComponent(key),{headers:{"Accept":"application/json"}});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data?.error||"Billix Reddit servisi yanıt vermedi ("+response.status+").");
+  const posts=data?.posts||[];
   if(!posts.length)throw new Error("Bu toplulukta gösterilecek gönderi bulunamadı.");
-  $("communityFeed").innerHTML=posts.map(item=>{
-   const p=item.data||{},url=p.permalink?"https://www.reddit.com"+p.permalink:c.url;
+  $("communityFeed").innerHTML=posts.map(p=>{
+   const url=p.permalink?"https://www.reddit.com"+p.permalink:c.url;
    const title=esc(p.title||"Başlıksız gönderi"),self=esc((p.selftext||"").slice(0,320));
    const date=p.created_utc?new Date(p.created_utc*1000).toLocaleDateString("tr-TR"):"";
    return '<a class="community-post" href="'+url+'" target="_blank" rel="noopener noreferrer"><h4>'+title+'</h4>'+(self?'<p>'+self+(p.selftext.length>320?"…":"")+'</p>':"")+'<div class="community-post-meta"><span>▲ '+Number(p.score||0).toLocaleString("tr-TR")+'</span><span>Yorum: '+Number(p.num_comments||0).toLocaleString("tr-TR")+'</span><span>'+date+'</span></div></a>';
   }).join("");
  }catch(e){
   console.warn("Reddit akışı yüklenemedi:",e);
-  $("communityFeed").innerHTML='<div class="community-status error">Reddit gönderileri şu anda yüklenemedi. Reddit erişimi veya tarayıcı kısıtlaması olabilir.<br><a href="'+c.url+'" target="_blank" rel="noopener noreferrer">Topluluğu Reddit’te aç ↗</a><br><button type="button" class="secondary" id="retryCommunity">Tekrar dene</button></div>';
+  $("communityFeed").innerHTML='<div class="community-status error">Topluluk akışı yüklenemedi: '+esc(e.message)+'<br><a href="'+c.url+'" target="_blank" rel="noopener noreferrer">Topluluğu Reddit’te aç ↗</a><br><button type="button" class="secondary" id="retryCommunity">Tekrar dene</button></div>';
   $("retryCommunity").onclick=loadCommunity;
  }
 }
