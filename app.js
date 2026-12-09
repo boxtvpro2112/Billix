@@ -11,16 +11,78 @@ function connect(){let u=localStorage.getItem(U),k=localStorage.getItem(K);if(!u
 $("setupForm").onsubmit=e=>{e.preventDefault();let u=$("sbUrl").value.trim().replace(/\/$/,""),k=$("sbKey").value.trim();if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(u)){say("Supabase URL biçimini kontrol et.");return}localStorage.setItem(U,u);localStorage.setItem(K,k);location.reload()};
 function authMode(m){mode=m;let s=m==="signup";$("authTitle").textContent=s?"Hesabını oluştur":"Tekrar hoş geldin";$("authInfo").textContent=s?"İşletme finansını takip etmeye başla.":"İşletme paneline devam etmek için giriş yap.";$("nameWrap").classList.toggle("hide",!s);$("fullName").required=s;$("authSubmit").textContent=s?"Hesap oluştur →":"Giriş yap →";$("switchInfo").textContent=s?"Zaten hesabın var mı?":"Henüz hesabın yok mu?";$("switchAuth").textContent=s?"Giriş yap":"Hesap oluştur"}
 $("switchAuth").onclick=()=>authMode(mode==="login"?"signup":"login");
-$("forgotPassword").onclick=async()=>{const email=$("email").value.trim();if(!email){say("Önce e-posta adresini yaz.");$("email").focus();return}try{const r=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});if(r.error)throw r.error;say("Şifre sıfırlama bağlantısı e-posta adresine gönderildi.")}catch(e){fail(e)}};
-$("resetForm").onsubmit=async e=>{e.preventDefault();const p=$("newPassword").value;if(p.length<6){say("Şifre en az 6 karakter olmalı.");return}try{const r=await db.auth.updateUser({password:p});if(r.error)throw r.error;say("Şifren güncellendi. Yeni şifrenle giriş yapabilirsin.");$("resetForm").classList.add("hide");$("authForm").classList.remove("hide");$("forgotPassword").classList.remove("hide");$("authInfo").textContent="Şifren güncellendi. Yeni şifrenle giriş yap.";$("newPassword").value="";history.replaceState(null,"",window.location.pathname)}catch(e){fail(e)}};
+function showRecoveryScreen(){
+ recoveryMode=true;
+ $("app").classList.add("hide");
+ $("setup").classList.add("hide");
+ $("auth").classList.remove("hide");
+ $("authTitle").textContent="Yeni şifre belirle";
+ $("authInfo").textContent="Hesabın için yeni bir şifre oluştur.";
+ $("authForm").classList.add("hide");
+ $("switchAuth").classList.add("hide");
+ $("switchInfo").classList.add("hide");
+ $("forgotPassword").classList.add("hide");
+ $("resetForm").classList.remove("hide");
+}
+$("forgotPassword").onclick=async()=>{
+ const email=$("email").value.trim();
+ if(!email){say("Önce e-posta adresini yaz.");$("email").focus();return}
+ const b=$("forgotPassword");b.disabled=true;
+ try{
+  const r=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});
+  if(r.error)throw r.error;
+  say("Şifre sıfırlama bağlantısı gönderildi. Gelen kutunu ve spam klasörünü kontrol et.");
+ }catch(e){fail(e)}finally{b.disabled=false}
+};
+$("resetForm").onsubmit=async e=>{
+ e.preventDefault();
+ const p=$("newPassword").value;
+ if(p.length<6){say("Şifre en az 6 karakter olmalı.");return}
+ const b=$("resetForm").querySelector('button[type="submit"],button:not([type])');
+ if(b)b.disabled=true;
+ try{
+  const r=await db.auth.updateUser({password:p});
+  if(r.error)throw r.error;
+  recoveryMode=false;
+  await db.auth.signOut();
+  $("resetForm").classList.add("hide");
+  $("authForm").classList.remove("hide");
+  $("switchAuth").classList.remove("hide");
+  $("switchInfo").classList.remove("hide");
+  $("forgotPassword").classList.remove("hide");
+  $("newPassword").value="";
+  authMode("login");
+  $("authInfo").textContent="Şifren güncellendi. Yeni şifrenle giriş yapabilirsin.";
+  history.replaceState(null,"",window.location.pathname);
+  say("Şifren başarıyla güncellendi. Şimdi giriş yapabilirsin.");
+ }catch(e){fail(e)}finally{if(b)b.disabled=false}
+};
 
-$("forgotPassword").onclick=async()=>{const email=$("email").value.trim();if(!email){say("Önce e-posta adresini yaz.");$("email").focus();return}const b=$("forgotPassword");b.disabled=true;try{const r=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});if(r.error)throw r.error;say("Şifre sıfırlama bağlantısı e-posta adresine gönderildi. Gelen kutunu ve spam klasörünü kontrol et.")}catch(e){fail(e)}finally{b.disabled=false}};
 $("authForm").onsubmit=async e=>{e.preventDefault();$("authSubmit").disabled=true;try{let r;if(mode==="signup")r=await db.auth.signUp({email:$("email").value.trim(),password:$("password").value,options:{data:{full_name:$("fullName").value.trim()}}});else r=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(r.error)throw r.error;if(mode==="signup"&&!r.data.session){say("Kayıt başarılı. E-postanı doğrula, ardından giriş yap.");return}user=r.data.user;await loadBusinesses()}catch(e){fail(e)}finally{$("authSubmit").disabled=false}};
 
 $("forgotPassword").onclick=async()=>{let email=$("email").value.trim();if(!email){say("Önce e-posta adresini yaz.");$("email").focus();return}let b=$("forgotPassword");b.disabled=true;try{let r=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});if(r.error)throw r.error;say("Şifre sıfırlama bağlantısı e-posta adresine gönderildi.")}catch(e){fail(e)}finally{b.disabled=false}};
 $("resetForm").onsubmit=async e=>{e.preventDefault();let p=$("newPassword").value;if(p.length<6){say("Şifre en az 6 karakter olmalı.");return}try{let r=await db.auth.updateUser({password:p});if(r.error)throw r.error;say("Şifren güncellendi. Şimdi giriş yapabilirsin.");recoveryMode=false;await db.auth.signOut();$("resetForm").classList.add("hide");$("authForm").classList.remove("hide");$("switchAuth").classList.remove("hide");$("switchInfo").classList.remove("hide");$("forgotPassword").classList.remove("hide");$("authTitle").textContent="Tekrar hoş geldin";$("authInfo").textContent="İşletme paneline devam etmek için giriş yap.";authMode("login")}catch(e){fail(e)}};
 
-async function start(){if(!connect())return;let r=await db.auth.getSession();if(r.data.session){user=r.data.session.user;await loadBusinesses()}db.auth.onAuthStateChange((ev,s)=>{if(ev==="PASSWORD_RECOVERY"){recoveryMode=true;$("app").classList.add("hide");$("auth").classList.remove("hide");$("authTitle").textContent="Yeni şifre belirle";$("authInfo").textContent="Hesabın için yeni bir şifre oluştur.";$("authForm").classList.add("hide");$("switchAuth").classList.add("hide");$("switchInfo").classList.add("hide");$("forgotPassword").classList.add("hide");$("resetForm").classList.remove("hide")}if(ev==="SIGNED_OUT"){user=null;$("app").classList.add("hide");$("auth").classList.remove("hide")}})}
+async function start(){
+ if(!connect())return;
+ // Supabase recovery links return to this page with type=recovery in the URL hash.
+ if(new URLSearchParams(window.location.hash.slice(1)).get("type")==="recovery")showRecoveryScreen();
+ // Subscribe before getSession so the PASSWORD_RECOVERY event cannot be missed.
+ db.auth.onAuthStateChange((ev,session)=>{
+  if(ev==="PASSWORD_RECOVERY")showRecoveryScreen();
+  if(ev==="SIGNED_OUT"&&!recoveryMode){
+   user=null;
+   $("app").classList.add("hide");
+   $("auth").classList.remove("hide");
+  }
+ });
+ const r=await db.auth.getSession();
+ if(r.error){fail(r.error);return}
+ if(r.data.session&&!recoveryMode){
+  user=r.data.session.user;
+  await loadBusinesses();
+ }
+}
 async function loadBusinesses(){ $("setup").classList.add("hide");$("auth").classList.add("hide");$("app").classList.remove("hide");$("userEmail").textContent=user.email||"";$("welcome").textContent="Merhaba, "+(user.user_metadata?.full_name||user.email.split("@")[0]);let r=await db.from("businesses").select("*").order("created_at");if(r.error){fail(r.error);return}businesses=r.data||[];if(!businesses.length){business=null;paintBusinessSelect();businessModal();return}business=businesses.find(x=>x.id===localStorage.getItem("billix_biz"))||businesses[0];localStorage.setItem("billix_biz",business.id);paintBusinessSelect();await loadData()}
 function paintBusinessSelect(){$("businessSelect").innerHTML=businesses.map(b=>'<option value="'+b.id+'">'+esc(b.name)+'</option>').join("");if(business)$("businessSelect").value=business.id}
 $("businessSelect").onchange=async()=>{business=businesses.find(b=>b.id===$("businessSelect").value);if(business){localStorage.setItem("billix_biz",business.id);await loadData()}};
