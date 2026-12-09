@@ -27,3 +27,5 @@
 .quick button{color:#ffe27a}
 .notice{background:#211b0b;border-color:#514014;color:#f1d98a}
 .legend{color:#f5c542}
+
+.auth{position:relative;isolation:isolate;overflow:hidden}.auth-side,.auth-main{position:relative;z-index:1}.auth .money-rain{z-index:0;opacity:.34}
