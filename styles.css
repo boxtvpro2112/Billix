@@ -74,3 +74,6 @@
 .community-status{padding:25px;text-align:center;color:var(--muted);font-size:12px;line-height:1.6}
 .community-status button{margin-top:10px}
 .community-status.error{color:#ff9baa}
+
+/* Billix brand mark */
+.brand{display:flex;align-items:center;gap:10px}.brand-logo{display:block;width:42px;height:42px;object-fit:contain;flex:0 0 42px;border-radius:10px}.brand span{color:#fff;font-weight:800;letter-spacing:-.5px}
