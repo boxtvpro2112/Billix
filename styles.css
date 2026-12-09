@@ -47,3 +47,5 @@
 .community-empty p{max-width:560px;line-height:1.7;font-size:12px}
 .community-empty a{color:#ffd65a;text-decoration:none;font-weight:800;margin-top:8px}
 @media(max-width:780px){.community-toolbar{align-items:stretch}.community-toolbar select{width:100%;order:2}.community-toolbar label{width:100%}.community-open{width:100%}.community-panel{padding:14px}}
+
+.forgot-link{display:block;margin:12px 0 4px auto;padding:4px 0;background:transparent;border:0;color:#ffd65a;font:600 12px "DM Sans",sans-serif;cursor:pointer}.forgot-link:hover{text-decoration:underline}#resetForm{margin-top:18px}#resetForm label{display:block}
