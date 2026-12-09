@@ -163,27 +163,12 @@ const communities={
  Entrepreneur:{name:"Entrepreneur",description:"İş kurma, girişimcilik, büyüme stratejileri ve kurucu deneyimleri.",url:"https://www.reddit.com/r/Entrepreneur/"},
  smallbusiness:{name:"smallbusiness",description:"Küçük işletme yönetimi, müşteri bulma, operasyon ve finans üzerine tartışmalar.",url:"https://www.reddit.com/r/smallbusiness/"}
 };
-async function loadCommunity(){
+function loadCommunity(){
  let key=$("communitySelect").value,c=communities[key];if(!c)return;
- $("communityName").textContent="r/"+c.name;$("communityDescription").textContent=c.description;
- $("communityOpen").href=c.url;$("communityFeed").innerHTML='<div class="community-status">Topluluk gönderileri yükleniyor…</div>';
- try{
-  const response=await fetch("/api/reddit?subreddit="+encodeURIComponent(key),{headers:{"Accept":"application/json"}});
-  const data=await response.json();
-  if(!response.ok)throw new Error(data?.error||"Billix Reddit servisi yanıt vermedi ("+response.status+").");
-  const posts=data?.posts||[];
-  if(!posts.length)throw new Error("Bu toplulukta gösterilecek gönderi bulunamadı.");
-  $("communityFeed").innerHTML=posts.map(p=>{
-   const url=p.permalink?"https://www.reddit.com"+p.permalink:c.url;
-   const title=esc(p.title||"Başlıksız gönderi"),self=esc((p.selftext||"").slice(0,320));
-   const date=p.created_utc?new Date(p.created_utc*1000).toLocaleDateString("tr-TR"):"";
-   return '<a class="community-post" href="'+url+'" target="_blank" rel="noopener noreferrer"><h4>'+title+'</h4>'+(self?'<p>'+self+(p.selftext.length>320?"…":"")+'</p>':"")+'<div class="community-post-meta"><span>▲ '+Number(p.score||0).toLocaleString("tr-TR")+'</span><span>Yorum: '+Number(p.num_comments||0).toLocaleString("tr-TR")+'</span><span>'+date+'</span></div></a>';
-  }).join("");
- }catch(e){
-  console.warn("Reddit akışı yüklenemedi:",e);
-  $("communityFeed").innerHTML='<div class="community-status error">Topluluk akışı yüklenemedi: '+esc(e.message)+'<br><a href="'+c.url+'" target="_blank" rel="noopener noreferrer">Topluluğu Reddit’te aç ↗</a><br><button type="button" class="secondary" id="retryCommunity">Tekrar dene</button></div>';
-  $("retryCommunity").onclick=loadCommunity;
- }
+ $("communityName").textContent="r/"+c.name;
+ $("communityDescription").textContent=c.description;
+ $("communityOpen").href=c.url;
+ $("communityFeed").innerHTML='<div class="community-empty"><span>◎</span><h3>r/'+esc(c.name)+' topluluğu</h3><p>'+esc(c.description)+'</p><p>Reddit, Billix için API erişimini henüz sağlamadığı için gönderileri burada otomatik listeleyemiyoruz. Topluluğun güncel gönderilerini güvenli şekilde Reddit üzerinde görüntüleyebilirsin.</p><a class="community-fallback" href="'+c.url+'" target="_blank" rel="noopener noreferrer">Gönderileri Reddit’te görüntüle ↗</a></div>';
 }
 function updateCommunity(){loadCommunity()}
 $("communitySelect").onchange=updateCommunity;
