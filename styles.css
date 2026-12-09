@@ -29,3 +29,21 @@
 .legend{color:#f5c542}
 
 .auth{position:relative;isolation:isolate;overflow:hidden}.auth-side,.auth-main{position:relative;z-index:1}.auth .money-rain{z-index:0;opacity:.34}
+
+/* Billix community tab */
+.community-panel{padding:22px}
+.community-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.community-toolbar label{margin:0;color:var(--muted);font-size:12px}
+.community-toolbar select{width:min(100%,340px);background:#19170f;border-color:#40371d}
+.community-open{display:inline-flex;text-decoration:none;align-items:center;justify-content:center;padding:12px 16px}
+.community-intro{display:flex;align-items:center;gap:14px;margin:26px 0 20px;padding:20px;border:1px solid var(--line);border-radius:14px;background:#0b0b0b}
+.community-mark{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:#30260d;color:#ffd65a;font:800 20px Manrope}
+.community-intro h3{margin:0;font:800 18px Manrope}
+.community-intro p{margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+.community-feed{min-height:230px}
+.community-empty{min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:25px;color:var(--muted)}
+.community-empty>span{font-size:30px;color:#f5c542}
+.community-empty h3{color:var(--text);margin:12px 0 5px}
+.community-empty p{max-width:560px;line-height:1.7;font-size:12px}
+.community-empty a{color:#ffd65a;text-decoration:none;font-weight:800;margin-top:8px}
+@media(max-width:780px){.community-toolbar{align-items:stretch}.community-toolbar select{width:100%;order:2}.community-toolbar label{width:100%}.community-open{width:100%}.community-panel{padding:14px}}
