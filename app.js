@@ -105,9 +105,56 @@ function renderTx(){let q=$("searchTx").value.toLocaleLowerCase("tr-TR"),k=$("ty
 $("searchTx").oninput=$("typeFilter").onchange=renderTx;
 function renderItems(){$("itemCards").innerHTML=items.map(i=>'<article class="item-card"><span class="pill">'+(i.kind==="income"?"Gelir kalemi":"Gider kalemi")+'</span><h3>'+esc(i.name)+'</h3><p>'+esc(i.note||i.unit)+'</p><strong>'+money(i.unit_price)+' / '+esc(i.unit)+'</strong><button data-action="edit" data-id="'+i.id+'">Düzenle</button><button class="delete" data-action="delete" data-id="'+i.id+'">Sil</button></article>').join("");$("itemEmpty").classList.toggle("hide",items.length>0)}
 function monthly(n){let a=[],now=new Date();for(let j=n-1;j>=0;j--){let d=new Date(now.getFullYear(),now.getMonth()-j,1),key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),s=sums(tx.filter(t=>t.transaction_date.startsWith(key)));a.push({label:d.toLocaleDateString("tr-TR",{month:"short"}),income:s.income,expense:s.expense})}return a}
-function draw(c,a){if(!c)return;let w=c.clientWidth||500,h=230,dpr=devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;let x=c.getContext("2d");x.scale(dpr,dpr);let max=Math.max(1,...a.flatMap(v=>[v.income,v.expense]))*1.2,step=(w-30)/a.length;x.font="10px DM Sans";x.textAlign="center";a.forEach((v,i)=>{let mid=15+step*i+step/2,bw=Math.min(18,step*.25),hi=v.income/max*175,he=v.expense/max*175;x.fillStyle="#f5c542";x.fillRect(mid-bw-2,190-hi,bw,hi);x.fillStyle="#ff7187";x.fillRect(mid+2,190-he,bw,he);x.fillStyle="#93899f";x.fillText(v.label,mid,215)})}
-function renderReports(){let a=filtered($("reportPeriod").value),s=sums(a);$("rIncome").textContent=money(s.income);$("rExpense").textContent=money(s.expense);$("rProfit").textContent=money(s.income-s.expense);draw($("reportChart"),monthly(12));for(let pair of [["topExpense","expense"],["topIncome","income"]]){let m={};a.filter(t=>t.kind===pair[1]).forEach(t=>m[t.description]=(m[t.description]||0)+Number(t.total_amount));let rows=Object.entries(m).sort((x,y)=>y[1]-x[1]).slice(0,6);$(pair[0]).innerHTML=rows.map(r=>'<p class="rank">'+esc(r[0])+' <b>'+money(r[1])+'</b></p>').join("")||'<div class="empty">Bu dönemde kayıt yok.</div>'}}
-$("period").onchange=renderOverview;$("reportPeriod").onchange=renderReports;
+function setupCanvas(c,height){if(!c)return null;let w=Math.max(240,c.clientWidth||500),dpr=window.devicePixelRatio||1;c.width=w*dpr;c.height=height*dpr;let x=c.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);return {x,w,h:height}}
+function draw(c,a){let z=setupCanvas(c,230);if(!z)return;let {x,w}=z,max=Math.max(1,...a.flatMap(v=>[v.income,v.expense]))*1.2,step=(w-30)/Math.max(1,a.length);x.clearRect(0,0,w,230);x.font="10px DM Sans";x.textAlign="center";a.forEach((v,i)=>{let mid=15+step*i+step/2,bw=Math.min(18,step*.25),hi=v.income/max*175,he=v.expense/max*175;x.fillStyle="#f5c542";x.fillRect(mid-bw-2,190-hi,bw,hi);x.fillStyle="#ff7187";x.fillRect(mid+2,190-he,bw,he);x.fillStyle="#93899f";x.fillText(v.label,mid,215)})}
+function dateKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function trendBuckets(kind){
+ let out=[],now=new Date(),count=kind==="daily"?30:kind==="monthly"?12:5;
+ for(let i=count-1;i>=0;i--){
+  let start,label,key;
+  if(kind==="daily"){start=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);key=dateKey(start);label=start.toLocaleDateString("tr-TR",{day:"2-digit",month:"short"})}
+  else if(kind==="monthly"){start=new Date(now.getFullYear(),now.getMonth()-i,1);key=start.getFullYear()+"-"+String(start.getMonth()+1).padStart(2,"0");label=start.toLocaleDateString("tr-TR",{month:"short"})}
+  else{start=new Date(now.getFullYear()-i,0,1);key=String(start.getFullYear());label=key}
+  let group=tx.filter(t=>kind==="daily"?t.transaction_date===key:kind==="monthly"?t.transaction_date.slice(0,7)===key:t.transaction_date.slice(0,4)===key);
+  let totals=sums(group);out.push({label,key,value:totals.income-totals.expense,income:totals.income,expense:totals.expense});
+ }
+ return out;
+}
+function drawProfitLine(){
+ let a=trendBuckets($("trendPeriod").value),z=setupCanvas($("profitLine"),290);if(!z)return;
+ let {x,w}=z,h=290,left=48,right=14,top=18,bottom=42,plotW=w-left-right,plotH=h-top-bottom;
+ x.clearRect(0,0,w,h);
+ let max=Math.max(1,...a.map(v=>Math.abs(v.value)))*1.18;
+ const y=v=>top+(max-v)/(max*2)*plotH;
+ x.font="10px DM Sans";x.textAlign="right";x.fillStyle="#93899f";
+ for(let i=-2;i<=2;i++){let val=max*i/2,yy=y(val);x.strokeStyle=i===0?"#8b8060":"#292929";x.lineWidth=i===0?1.4:1;x.beginPath();x.moveTo(left,yy);x.lineTo(w-right,yy);x.stroke();x.fillText(money(val).replace(",00 ₺",""),left-7,yy+3)}
+ x.beginPath();a.forEach((v,i)=>{let xx=left+(a.length===1?plotW/2:i/(a.length-1)*plotW),yy=y(v.value);if(i===0)x.moveTo(xx,yy);else x.lineTo(xx,yy)});x.strokeStyle="#f5c542";x.lineWidth=2.5;x.lineJoin="round";x.lineCap="round";x.stroke();
+ a.forEach((v,i)=>{let xx=left+(a.length===1?plotW/2:i/(a.length-1)*plotW),yy=y(v.value);x.beginPath();x.arc(xx,yy,3.5,0,Math.PI*2);x.fillStyle=v.value>=0?"#f5c542":"#ff7187";x.fill()});
+ x.fillStyle="#93899f";x.textAlign="center";let stride=a.length>20?5:a.length>12?3:1;a.forEach((v,i)=>{if(i%stride===0||i===a.length-1){let xx=left+(a.length===1?plotW/2:i/(a.length-1)*plotW);x.fillText(v.label,xx,h-17)}});
+}
+function drawProfitPie(income,expense){
+ let z=setupCanvas($("profitPie"),240);if(!z)return;let {x,w}=z,h=240,cx=w/2,cy=116,r=Math.min(82,w*.27),inner=r*.62,profit=income-expense;
+ x.clearRect(0,0,w,h);
+ let parts=income>0&&profit>=0?[{v:expense,c:"#ff7187",name:"Gider"},{v:profit,c:"#f5c542",name:"Net kâr"}]:[{v:income,c:"#f5c542",name:"Gelir"},{v:expense,c:"#ff7187",name:"Gider"}];
+ let total=parts.reduce((n,p)=>n+p.v,0);
+ if(total<=0){x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.strokeStyle="#343434";x.lineWidth=r-inner;x.stroke();x.fillStyle="#a59bad";x.font="12px DM Sans";x.textAlign="center";x.fillText("Veri yok",cx,cy+4);$("pieLegend").innerHTML="";$("pieNote").textContent="Grafiği oluşturmak için gelir veya gider kaydı ekle.";return}
+ let angle=-Math.PI/2;
+ parts.forEach(p=>{if(p.v<=0)return;let next=angle+p.v/total*Math.PI*2;x.beginPath();x.arc(cx,cy,r,angle,next);x.arc(cx,cy,inner,next,angle,true);x.closePath();x.fillStyle=p.c;x.fill();angle=next});
+ x.fillStyle="#f4f0e8";x.textAlign="center";x.font="700 12px Manrope";x.fillText(profit>=0?"NET KÂR":"NET ZARAR",cx,cy-5);x.font="800 14px Manrope";x.fillText(money(Math.abs(profit)),cx,cy+17);
+ $("pieLegend").innerHTML=parts.filter(p=>p.v>0).map(p=>'<span><i class="pie-dot" style="background:'+p.c+'"></i>'+p.name+' · '+(p.v/total*100).toFixed(1).replace(".",",")+'%</span>').join("");
+ $("pieNote").textContent=profit>=0?"Gelirin ne kadarının giderlere gittiği ve ne kadarının kâr olarak kaldığı gösterilir.":"Giderler gelirleri aştığı için dönem zararla kapandı.";
+}
+function renderReports(){
+ let a=filtered($("reportPeriod").value),s=sums(a),profit=s.income-s.expense;
+ $("rIncome").textContent=money(s.income);$("rExpense").textContent=money(s.expense);$("rProfit").textContent=money(profit);$("rProfit").style.color=profit<0?"var(--red)":"var(--green)";
+ drawProfitPie(s.income,s.expense);drawProfitLine();
+ for(let pair of [["topExpense","expense"],["topIncome","income"]]){
+  let m={};a.filter(t=>t.kind===pair[1]).forEach(t=>m[t.description]=(m[t.description]||0)+(Number(t.total_amount)||Number(t.quantity)*Number(t.unit_price)));
+  let rows=Object.entries(m).sort((x,y)=>y[1]-x[1]).slice(0,6);
+  $(pair[0]).innerHTML=rows.map(r=>'<p class="rank">'+esc(r[0])+' <b>'+money(r[1])+'</b></p>').join("")||'<div class="empty">Bu dönemde kayıt yok.</div>';
+ }
+}
+$("period").onchange=renderOverview;$("reportPeriod").onchange=renderReports;$("trendPeriod").onchange=drawProfitLine;
 function go(v){document.querySelectorAll(".view").forEach(x=>x.classList.add("hide"));$(v).classList.remove("hide");document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x.dataset.view===v));$("pageTitle").textContent=({overview:"Genel bakış",transactions:"İşlemler",items:"Ürün ve kalemler",reports:"Raporlar",community:"Topluluk"})[v];$("sidebar").classList.remove("open")}
 document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>go(b.dataset.view));$("menu").onclick=()=>$("sidebar").classList.toggle("open");$("settings").onclick=()=>{if(confirm("Supabase bağlantı bilgilerini sıfırlayıp yeniden kurmak istiyor musun?")){localStorage.removeItem(U);localStorage.removeItem(K);location.reload()}};$("logout").onclick=async()=>{await db.auth.signOut();$("app").classList.add("hide");$("auth").classList.remove("hide")};window.onresize=()=>{if(!$("overview").classList.contains("hide"))draw($("chart"),monthly(6));if(!$("reports").classList.contains("hide"))draw($("reportChart"),monthly(12))};
 
@@ -116,9 +163,29 @@ const communities={
  Entrepreneur:{name:"Entrepreneur",description:"İş kurma, girişimcilik, büyüme stratejileri ve kurucu deneyimleri.",url:"https://www.reddit.com/r/Entrepreneur/"},
  smallbusiness:{name:"smallbusiness",description:"Küçük işletme yönetimi, müşteri bulma, operasyon ve finans üzerine tartışmalar.",url:"https://www.reddit.com/r/smallbusiness/"}
 };
-function updateCommunity(){let key=$("communitySelect").value,c=communities[key];if(!c)return;$("communityName").textContent=c.name;$("communityDescription").textContent=c.description;$("communityOpen").href=c.url;$("communityFallback").href=c.url}
+async function loadCommunity(){
+ let key=$("communitySelect").value,c=communities[key];if(!c)return;
+ $("communityName").textContent="r/"+c.name;$("communityDescription").textContent=c.description;
+ $("communityOpen").href=c.url;$("communityFeed").innerHTML='<div class="community-status">Topluluk gönderileri yükleniyor…</div>';
+ try{
+  const response=await fetch("https://www.reddit.com/r/"+encodeURIComponent(key)+"/hot.json?limit=12&raw_json=1",{headers:{"Accept":"application/json"}});
+  if(!response.ok)throw new Error("Reddit yanıtı: "+response.status);
+  const data=await response.json(),posts=data?.data?.children||[];
+  if(!posts.length)throw new Error("Bu toplulukta gösterilecek gönderi bulunamadı.");
+  $("communityFeed").innerHTML=posts.map(item=>{
+   const p=item.data||{},url=p.permalink?"https://www.reddit.com"+p.permalink:c.url;
+   const title=esc(p.title||"Başlıksız gönderi"),self=esc((p.selftext||"").slice(0,320));
+   const date=p.created_utc?new Date(p.created_utc*1000).toLocaleDateString("tr-TR"):"";
+   return '<a class="community-post" href="'+url+'" target="_blank" rel="noopener noreferrer"><h4>'+title+'</h4>'+(self?'<p>'+self+(p.selftext.length>320?"…":"")+'</p>':"")+'<div class="community-post-meta"><span>▲ '+Number(p.score||0).toLocaleString("tr-TR")+'</span><span>Yorum: '+Number(p.num_comments||0).toLocaleString("tr-TR")+'</span><span>'+date+'</span></div></a>';
+  }).join("");
+ }catch(e){
+  console.warn("Reddit akışı yüklenemedi:",e);
+  $("communityFeed").innerHTML='<div class="community-status error">Reddit gönderileri şu anda yüklenemedi. Reddit erişimi veya tarayıcı kısıtlaması olabilir.<br><a href="'+c.url+'" target="_blank" rel="noopener noreferrer">Topluluğu Reddit’te aç ↗</a><br><button type="button" class="secondary" id="retryCommunity">Tekrar dene</button></div>';
+  $("retryCommunity").onclick=loadCommunity;
+ }
+}
+function updateCommunity(){loadCommunity()}
 $("communitySelect").onchange=updateCommunity;
-
 updateCommunity();
 start();
 $("modalFields").addEventListener("change",e=>{if(e.target.name==="item_id"&&e.target.value){let item=items.find(x=>x.id===e.target.value);if(item){let d=$("modalFields").querySelector('[name="description"]'),p=$("modalFields").querySelector('[name="unit_price"]');if(d&&!d.value)d.value=item.name;if(p)p.value=item.unit_price}}});
