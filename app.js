@@ -155,7 +155,7 @@ function renderReports(){
  }
 }
 $("period").onchange=renderOverview;$("reportPeriod").onchange=renderReports;$("trendPeriod").onchange=drawProfitLine;
-function go(v){document.querySelectorAll(".view").forEach(x=>x.classList.add("hide"));$(v).classList.remove("hide");document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x.dataset.view===v));$("pageTitle").textContent=({overview:"Genel bakış",transactions:"İşlemler",items:"Ürün ve kalemler",reports:"Raporlar",community:"Topluluk"})[v];$("sidebar").classList.remove("open")}
+function go(v){document.querySelectorAll(".view").forEach(x=>x.classList.add("hide"));$(v).classList.remove("hide");document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x.dataset.view===v));$("pageTitle").textContent=({overview:"Genel bakış",transactions:"İşlemler",items:"Ürün ve kalemler",reports:"Raporlar",community:"Topluluk"})[v];$("sidebar").classList.remove("open");if(v==="reports")renderReports();if(v==="community")loadCommunity()}
 document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>go(b.dataset.view));$("menu").onclick=()=>$("sidebar").classList.toggle("open");$("settings").onclick=()=>{if(confirm("Supabase bağlantı bilgilerini sıfırlayıp yeniden kurmak istiyor musun?")){localStorage.removeItem(U);localStorage.removeItem(K);location.reload()}};$("logout").onclick=async()=>{await db.auth.signOut();$("app").classList.add("hide");$("auth").classList.remove("hide")};window.onresize=()=>{if(!$("overview").classList.contains("hide"))draw($("chart"),monthly(6));if(!$("reports").classList.contains("hide")){let rs=sums(filtered($("reportPeriod").value));drawProfitPie(rs.income,rs.expense);drawProfitLine()}};
 
 const communities={
