@@ -60,8 +60,6 @@ $("resetForm").onsubmit=async e=>{
 
 $("authForm").onsubmit=async e=>{e.preventDefault();$("authSubmit").disabled=true;try{let r;if(mode==="signup")r=await db.auth.signUp({email:$("email").value.trim(),password:$("password").value,options:{data:{full_name:$("fullName").value.trim()}}});else r=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(r.error)throw r.error;if(mode==="signup"&&!r.data.session){say("Kayıt başarılı. E-postanı doğrula, ardından giriş yap.");return}user=r.data.user;await loadBusinesses()}catch(e){fail(e)}finally{$("authSubmit").disabled=false}};
 
-$("forgotPassword").onclick=async()=>{let email=$("email").value.trim();if(!email){say("Önce e-posta adresini yaz.");$("email").focus();return}let b=$("forgotPassword");b.disabled=true;try{let r=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});if(r.error)throw r.error;say("Şifre sıfırlama bağlantısı e-posta adresine gönderildi.")}catch(e){fail(e)}finally{b.disabled=false}};
-$("resetForm").onsubmit=async e=>{e.preventDefault();let p=$("newPassword").value;if(p.length<6){say("Şifre en az 6 karakter olmalı.");return}try{let r=await db.auth.updateUser({password:p});if(r.error)throw r.error;say("Şifren güncellendi. Şimdi giriş yapabilirsin.");recoveryMode=false;await db.auth.signOut();$("resetForm").classList.add("hide");$("authForm").classList.remove("hide");$("switchAuth").classList.remove("hide");$("switchInfo").classList.remove("hide");$("forgotPassword").classList.remove("hide");$("authTitle").textContent="Tekrar hoş geldin";$("authInfo").textContent="İşletme paneline devam etmek için giriş yap.";authMode("login")}catch(e){fail(e)}};
 
 async function start(){
  if(!connect())return;
