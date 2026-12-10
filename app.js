@@ -78,6 +78,7 @@ async function start(){
  if(r.error){fail(r.error);return}
  if(r.data.session&&!recoveryMode){
   user=r.data.session.user;
+  await enforceMfa();
   await loadBusinesses();
  }
 }
