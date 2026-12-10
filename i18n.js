@@ -66,6 +66,15 @@ const words={
 "Finansal durumunun güncel özeti.":["Your current financial summary.","Deine aktuelle Finanzübersicht.","Votre résumé financier actuel.","Resumen de tu situación financiera actual.","ملخص وضعك المالي الحالي.","Текущая сводка вашего финансового положения.","当前财务状况摘要。","現在の財務状況の概要。","Resumo da sua situação financeira atual.","Riepilogo della tua situazione finanziaria attuale.","आपकी वर्तमान वित्तीय स्थिति का सारांश।"],
 "Gelir":["Income","Einnahmen","Revenu","Ingreso","الدخل","Доход","收入","収入","Receita","Entrata","आय"],
 "Gider":["Expense","Ausgabe","Dépense","Gasto","مصروف","Расход","支出","支出","Despesa","Spesa","खर्च"],
+"＋ Yeni işlem":["＋ New transaction","＋ Neuer Vorgang","＋ Nouvelle transaction","＋ Nueva operación","＋ معاملة جديدة","＋ Новая операция","＋ 新交易","＋ 新しい取引","＋ Nova transação","＋ Nuova transazione","＋ नया लेन-देन"],
+"Yeni işlem":["New transaction","Neuer Vorgang","Nouvelle transaction","Nueva operación","معاملة جديدة","Новая операция","新交易","新しい取引","Nova transação","Nuova transazione","नया लेन-देन"],
+"＋ İşlem ekle":["＋ Add transaction","＋ Vorgang hinzufügen","＋ Ajouter une transaction","＋ Añadir operación","＋ إضافة معاملة","＋ Добавить операцию","＋ 添加交易","＋ 取引を追加","＋ Adicionar transação","＋ Aggiungi transazione","＋ लेन-देन जोड़ें"],
+"＋ Kalem ekle":["＋ Add item","＋ Posten hinzufügen","＋ Ajouter un élément","＋ Añadir concepto","＋ إضافة بند","＋ Добавить статью","＋ 添加项目","＋ 項目を追加","＋ Adicionar item","＋ Aggiungi voce","＋ मद जोड़ें"],
+"↗　Gelir ekle":["↗　Add income","↗　Einnahme hinzufügen","↗　Ajouter un revenu","↗　Añadir ingreso","↗　إضافة دخل","↗　Добавить доход","↗　添加收入","↗　収入を追加","↗　Adicionar receita","↗　Aggiungi entrata","↗　आय जोड़ें"],
+"↘　Gider ekle":["↘　Add expense","↘　Ausgabe hinzufügen","↘　Ajouter une dépense","↘　Añadir gasto","↘　إضافة مصروف","↘　Добавить расход","↘　添加支出","↘　支出を追加","↘　Adicionar despesa","↘　Aggiungi spesa","↘　खर्च जोड़ें"],
+"↪　Çıkış yap":["↪　Log out","↪　Abmelden","↪　Se déconnecter","↪　Cerrar sesión","↪　تسجيل الخروج","↪　Выйти","↪　退出登录","↪　ログアウト","↪　Sair","↪　Esci","↪　लॉग आउट"],
+"⚙　Bağlantı ayarları":["⚙　Connection settings","⚙　Verbindungseinstellungen","⚙　Paramètres de connexion","⚙　Configuración de conexión","⚙　إعدادات الاتصال","⚙　Настройки подключения","⚙　连接设置","⚙　接続設定","⚙　Configurações de conexão","⚙　Impostazioni connessione","⚙　कनेक्शन सेटिंग्स"],
+"＋":["＋","＋","＋","＋","＋","＋","＋","＋","＋","＋","＋"],
 "Kalem kaydedildi.":["Item saved.","Posten gespeichert.","Élément enregistré.","Concepto guardado.","تم حفظ البند.","Статья сохранена.","项目已保存。","項目を保存しました。","Item salvo.","Voce salvata.","मद सहेजी गई।"],
 "İşlem kaydedildi.":["Transaction saved.","Vorgang gespeichert.","Transaction enregistrée.","Operación guardada.","تم حفظ المعاملة.","Операция сохранена.","交易已保存。","取引を保存しました。","Transação salva.","Transazione salvata.","लेन-देन सहेजा गया।"]
 };
