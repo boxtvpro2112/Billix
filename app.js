@@ -58,7 +58,7 @@ $("resetForm").onsubmit=async e=>{
  }catch(e){fail(e)}finally{if(b)b.disabled=false}
 };
 
-$("authForm").onsubmit=async e=>{e.preventDefault();$("authSubmit").disabled=true;try{let r;if(mode==="signup")r=await db.auth.signUp({email:$("email").value.trim(),password:$("password").value,options:{data:{full_name:$("fullName").value.trim()}}});else r=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(r.error)throw r.error;if(mode==="signup"&&!r.data.session){say("Kayıt başarılı. E-postanı doğrula, ardından giriş yap.");return}user=r.data.user;await loadBusinesses()}catch(e){fail(e)}finally{$("authSubmit").disabled=false}};
+$("authForm").onsubmit=async e=>{e.preventDefault();$("authSubmit").disabled=true;try{let r;if(mode==="signup")r=await db.auth.signUp({email:$("email").value.trim(),password:$("password").value,options:{data:{full_name:$("fullName").value.trim()}}});else r=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(r.error)throw r.error;if(mode==="signup"&&!r.data.session){say("Kayıt başarılı. E-postanı doğrula, ardından giriş yap.");return}user=r.data.user;await enforceMfa();await loadBusinesses()}catch(e){fail(e)}finally{$("authSubmit").disabled=false}};
 
 
 async function start(){
@@ -127,6 +127,21 @@ $("mfaDisable").onclick=async()=>{
   say("İki aşamalı doğrulama kapatıldı.");await openMfa();
  }catch(e){fail(e)}finally{$("mfaDisable").disabled=false}
 };
+
+
+async function enforceMfa(){
+ const a=await db.auth.mfa.getAuthenticatorAssuranceLevel();if(a.error)throw a.error;
+ const d=a.data||{};
+ if(d.nextLevel!=="aal2"||d.currentLevel==="aal2")return true;
+ const f=await db.auth.mfa.listFactors();if(f.error)throw f.error;
+ const factor=(f.data?.totp||[]).find(x=>x.status==="verified");
+ if(!factor)throw new Error("Hesap ikinci doğrulama gerektiriyor ancak etkin Authenticator faktörü bulunamadı.");
+ const c=await db.auth.mfa.challenge({factorId:factor.id});if(c.error)throw c.error;
+ const code=prompt("Billix iki aşamalı doğrulama: Authenticator uygulamandaki 6 haneli kodu gir.");
+ if(!code||!/^[0-9]{6}$/.test(code)){await db.auth.signOut();throw new Error("İki aşamalı doğrulama tamamlanmadı. Yeniden giriş yapabilirsin.")}
+ const v=await db.auth.mfa.verify({factorId:factor.id,challengeId:c.data.id,code});if(v.error)throw v.error;
+ return true;
+}
 
 async function loadBusinesses(){if(!user?.id){fail(new Error("Oturum bilgisi alınamadı. Lütfen tekrar giriş yap."));return}$("setup").classList.add("hide");$("auth").classList.add("hide");$("app").classList.remove("hide");$("userEmail").textContent=user.email||"";$("welcome").textContent="Merhaba, "+(user.user_metadata?.full_name||user.email.split("@")[0]);let r=await db.from("businesses").select("*").order("created_at");if(r.error){fail(r.error);return}businesses=r.data||[];if(!businesses.length){business=null;paintBusinessSelect();businessModal();return}business=businesses.find(x=>x.id===localStorage.getItem("billix_biz"))||businesses[0];localStorage.setItem("billix_biz",business.id);paintBusinessSelect();await loadData()}
 function paintBusinessSelect(){$("businessSelect").innerHTML=businesses.map(b=>'<option value="'+b.id+'">'+esc(b.name)+'</option>').join("");if(business)$("businessSelect").value=business.id}
