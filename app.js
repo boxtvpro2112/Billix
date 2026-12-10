@@ -81,6 +81,53 @@ async function start(){
   await loadBusinesses();
  }
 }
+
+let mfaPendingFactor=null,mfaChallengeId=null;
+$("security").onclick=openMfa;
+$("mfaClose").onclick=closeMfa;
+$("mfaModal").onclick=e=>{if(e.target===$("mfaModal"))closeMfa()};
+function closeMfa(){$("mfaModal").classList.add("hide");$("mfaSetup").classList.add("hide");$("mfaManage").classList.add("hide");mfaPendingFactor=null;mfaChallengeId=null;$("mfaCode").value=""}
+async function openMfa(){
+ if(!user?.id){say("Önce hesabına giriş yap.");return}
+ $("mfaModal").classList.remove("hide");$("mfaStatus").textContent="İki aşamalı doğrulama durumu kontrol ediliyor…";
+ $("mfaSetup").classList.add("hide");$("mfaManage").classList.add("hide");
+ try{
+  const r=await db.auth.mfa.listFactors();if(r.error)throw r.error;
+  const verified=(r.data?.totp||[]).find(f=>f.status==="verified");
+  const pending=(r.data?.all||[]).find(f=>f.factor_type==="totp"&&f.status==="unverified");
+  if(verified){$("mfaStatus").textContent="Etkin: Authenticator doğrulaması açık.";$("mfaManage").classList.remove("hide");return}
+  $("mfaSetup").classList.remove("hide");
+  if(pending){mfaPendingFactor=pending.id;$("mfaStatus").textContent="Kurulum beklemede. Authenticator uygulamasındaki kodu girerek tamamla."}
+  else{
+   $("mfaStatus").textContent="Henüz etkin değil. QR kodunu tara ve devam et.";
+   const e=await db.auth.mfa.enroll({factorType:"totp",friendlyName:"Billix Authenticator"});if(e.error)throw e.error;
+   mfaPendingFactor=e.data.id;$("mfaQr").src=e.data.totp.qr_code;$("mfaSecret").textContent=e.data.totp.secret;
+  }
+  const c=await db.auth.mfa.challenge({factorId:mfaPendingFactor});if(c.error)throw c.error;mfaChallengeId=c.data.id;
+ }catch(e){$("mfaStatus").textContent="Kurulum yapılamadı: "+(e.message||"Bilinmeyen hata")+". Supabase Dashboard > Authentication > MFA bölümünde TOTP faktörünü etkinleştir.";console.error(e)}
+}
+$("mfaVerifyForm").onsubmit=async e=>{
+ e.preventDefault();const code=$("mfaCode").value.trim();
+ if(!mfaPendingFactor||!mfaChallengeId){say("Doğrulama oturumu bulunamadı. Pencereyi kapatıp tekrar aç.");return}
+ const b=$("mfaVerifyForm").querySelector("button");b.disabled=true;
+ try{const r=await db.auth.mfa.verify({factorId:mfaPendingFactor,challengeId:mfaChallengeId,code});if(r.error)throw r.error;say("İki aşamalı doğrulama etkinleştirildi.");await openMfa()}
+ catch(e){fail(e)}finally{b.disabled=false}
+};
+$("mfaDisable").onclick=async()=>{
+ if(!confirm("Authenticator doğrulamasını kapatmak istediğine emin misin?"))return;
+ $("mfaDisable").disabled=true;
+ try{
+  const r=await db.auth.mfa.listFactors();if(r.error)throw r.error;
+  const f=(r.data?.totp||[]).find(x=>x.status==="verified");if(!f)throw new Error("Etkin doğrulama faktörü bulunamadı.");
+  const c=await db.auth.mfa.challenge({factorId:f.id});if(c.error)throw c.error;
+  const code=prompt("Authenticator uygulamandaki güncel 6 haneli kodu gir:");
+  if(!code||!/^[0-9]{6}$/.test(code))throw new Error("Geçerli 6 haneli kod girilmedi.");
+  const v=await db.auth.mfa.verify({factorId:f.id,challengeId:c.data.id,code});if(v.error)throw v.error;
+  const d=await db.auth.mfa.unenroll({factorId:f.id});if(d.error)throw d.error;
+  say("İki aşamalı doğrulama kapatıldı.");await openMfa();
+ }catch(e){fail(e)}finally{$("mfaDisable").disabled=false}
+};
+
 async function loadBusinesses(){if(!user?.id){fail(new Error("Oturum bilgisi alınamadı. Lütfen tekrar giriş yap."));return}$("setup").classList.add("hide");$("auth").classList.add("hide");$("app").classList.remove("hide");$("userEmail").textContent=user.email||"";$("welcome").textContent="Merhaba, "+(user.user_metadata?.full_name||user.email.split("@")[0]);let r=await db.from("businesses").select("*").order("created_at");if(r.error){fail(r.error);return}businesses=r.data||[];if(!businesses.length){business=null;paintBusinessSelect();businessModal();return}business=businesses.find(x=>x.id===localStorage.getItem("billix_biz"))||businesses[0];localStorage.setItem("billix_biz",business.id);paintBusinessSelect();await loadData()}
 function paintBusinessSelect(){$("businessSelect").innerHTML=businesses.map(b=>'<option value="'+b.id+'">'+esc(b.name)+'</option>').join("");if(business)$("businessSelect").value=business.id}
 $("businessSelect").onchange=async()=>{business=businesses.find(b=>b.id===$("businessSelect").value);if(business){localStorage.setItem("billix_biz",business.id);await loadData()}};
