@@ -82,3 +82,7 @@
 .global-language{position:fixed;top:14px;right:16px;z-index:60;padding:5px 8px;border:1px solid #514014;border-radius:12px;background:#101010eF;box-shadow:0 6px 22px #0008}.auth-box,.setup-box{position:relative}.global-language select{min-width:112px}@media(max-width:780px){.global-language{top:10px;right:10px}.auth-side{padding-top:66px}.setup-box{padding-top:64px}}html[dir="rtl"] .global-language{right:auto;left:16px}
 /* Billix authenticator MFA */
 .mfa-modal{max-width:480px;max-height:90vh;overflow:auto}.mfa-qr{display:block;width:190px;height:190px;max-width:100%;margin:14px auto;padding:10px;background:#fff;border-radius:12px}.mfa-secret{display:block;overflow-wrap:anywhere;padding:12px;background:#19170f;border:1px solid #40371d;border-radius:8px;color:#ffe27a;user-select:all}#mfaManage{display:grid;gap:12px}
+
+
+/* Cloudflare Turnstile robot verification */
+.captcha-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;margin:18px 0 16px;min-height:66px}.captcha-wrap small{color:var(--muted);font-size:10px}
