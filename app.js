@@ -173,7 +173,7 @@ $("recoveryGenerate").onclick=async()=>{
   const response=await fetch("/api/recovery-codes",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({action:"generate"})});
   const result=await response.json();
   if(!response.ok||!result.ok)throw new Error(result.error||"Kurtarma kodları oluşturulamadı.");
-  $("recoveryOutput").textContent=result.codes.join("\\n");
+  $("recoveryOutput").textContent=result.codes.join("\n");
   $("recoveryOutput").classList.remove("hide");$("recoveryCopy").classList.remove("hide");
   $("recoveryNotice").textContent="Bu 10 kod yalnızca şimdi gösteriliyor. Güvenli bir yere kaydet; tekrar görüntülenemez. Her kod tek kullanımlıktır.";
   say("10 yeni kurtarma kodu oluşturuldu.");
