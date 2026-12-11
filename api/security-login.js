@@ -18,14 +18,14 @@ module.exports=async function handler(req,res){
   if(!/^[a-zA-Z0-9-]{12,100}$/.test(deviceId))return json(res,400,{error:"Invalid device identifier."});
   const deviceLabel=String(body.deviceLabel||"Unknown device").slice(0,500);
   const forwarded=(req.headers["x-forwarded-for"]||"").toString().split(",")[0].trim();
-  const ip=(forwarded||req.headers["x-real-ip"]||"unknown").toString().slice(0,64);
+  const ip=(forwarded||req.headers["x-real-ip"]||"").toString().slice(0,64)||null;
   const rest=supabaseUrl+"/rest/v1/security_login_events";
   const headers={apikey:serviceKey,Authorization:"Bearer "+serviceKey,"Content-Type":"application/json"};
   const historyResponse=await fetch(rest+"?user_id=eq."+encodeURIComponent(user.id)+"&select=device_id,ip_address,created_at&order=created_at.desc&limit=30",{headers});
   if(!historyResponse.ok)throw new Error("Could not read security history.");
   const history=await historyResponse.json();
   const newDevice=history.length>0&&!history.some(x=>x.device_id===deviceId);
-  const ipChanged=history.length>0&&history[0].ip_address&&ip!=="unknown"&&history[0].ip_address!==ip;
+  const ipChanged=history.length>0&&history[0].ip_address&&ip&&history[0].ip_address!==ip;
   const suspicious=Boolean(newDevice||ipChanged);
   const insert=await fetch(rest,{method:"POST",headers:{...headers,Prefer:"return=minimal"},body:JSON.stringify({user_id:user.id,device_id:deviceId,device_label:deviceLabel,ip_address:ip,user_agent:deviceLabel})});
   if(!insert.ok)throw new Error("Could not save security event.");
