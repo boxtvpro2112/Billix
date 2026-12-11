@@ -91,3 +91,4 @@
 .header-actions .secondary{border:1px solid #514014;background:#17140c;color:#ffe27a;padding:11px 14px;font-weight:800;white-space:nowrap}
 .header-actions .secondary:hover{background:#2a220d;border-color:#8a6b1d}
 @media(max-width:520px){.header-actions .secondary{padding:9px 10px;font-size:11px}}
+\n.recovery-tools{display:grid;gap:9px;margin:12px 0 16px}.recovery-output{white-space:pre-wrap;overflow-wrap:anywhere;background:#090909;border:1px solid #5b4815;border-radius:10px;padding:14px;color:#ffe27a;font:600 12px/1.9 monospace;user-select:all}.recovery-tools .hint{margin:0}\n
