@@ -86,3 +86,8 @@
 
 /* Cloudflare Turnstile robot verification */
 .captcha-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;margin:18px 0 16px;min-height:66px}.captcha-wrap small{color:var(--muted);font-size:10px}
+
+/* Header sign-out action: always visible on desktop and tablet */
+.header-actions .secondary{border:1px solid #514014;background:#17140c;color:#ffe27a;padding:11px 14px;font-weight:800;white-space:nowrap}
+.header-actions .secondary:hover{background:#2a220d;border-color:#8a6b1d}
+@media(max-width:520px){.header-actions .secondary{padding:9px 10px;font-size:11px}}
