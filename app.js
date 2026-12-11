@@ -58,7 +58,7 @@ $("resetForm").onsubmit=async e=>{
  }catch(e){fail(e)}finally{if(b)b.disabled=false}
 };
 
-$("authForm").onsubmit=async e=>{e.preventDefault();$("authSubmit").disabled=true;try{let r;if(mode==="signup")r=await db.auth.signUp({email:$("email").value.trim(),password:$("password").value,options:{data:{full_name:$("fullName").value.trim()}}});else r=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(r.error)throw r.error;if(mode==="signup"&&!r.data.session){say("Kayıt başarılı. E-postanı doğrula, ardından giriş yap.");return}user=r.data.user;await enforceMfa();await loadBusinesses()}catch(e){fail(e)}finally{$("authSubmit").disabled=false}};
+$("authForm").onsubmit=async e=>{e.preventDefault();$("authSubmit").disabled=true;try{let r;if(mode==="signup")r=await db.auth.signUp({email:$("email").value.trim(),password:$("password").value,options:{data:{full_name:$("fullName").value.trim()}}});else r=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(r.error)throw r.error;if(mode==="signup"&&!r.data.session){say("Kayıt başarılı. E-postanı doğrula, ardından giriş yap.");return}user=r.data.user;await enforceMfa();await trackLoginAlert();await loadBusinesses()}catch(e){fail(e)}finally{$("authSubmit").disabled=false}};
 
 
 async function start(){
@@ -79,6 +79,7 @@ async function start(){
  if(r.data.session&&!recoveryMode){
   user=r.data.session.user;
   await enforceMfa();
+  await trackLoginAlert();
   await loadBusinesses();
  }
 }
@@ -129,6 +130,29 @@ $("mfaDisable").onclick=async()=>{
  }catch(e){fail(e)}finally{$("mfaDisable").disabled=false}
 };
 
+
+async function trackLoginAlert(){
+ try{
+  const sessionResult=await db.auth.getSession();
+  const session=sessionResult.data?.session;
+  if(!session?.access_token)return;
+  let deviceId=localStorage.getItem("billix_device_id");
+  if(!deviceId){
+   deviceId=typeof crypto!=="undefined"&&crypto.randomUUID?crypto.randomUUID():("billix-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2));
+   localStorage.setItem("billix_device_id",deviceId);
+  }
+  const response=await fetch("/api/security-login",{
+   method:"POST",
+   headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},
+   body:JSON.stringify({deviceId,deviceLabel:navigator.userAgent||"Bilinmeyen cihaz"})
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok){console.warn("Billix security alert:",result.error||response.status);return}
+  if(result.suspicious){
+   say(result.newDevice?"Yeni bir cihazdan giriş algılandı. E-posta bildirimi gönderildi.":"Yeni bir ağdan giriş algılandı. E-posta bildirimi gönderildi.");
+  }
+ }catch(e){console.warn("Giriş güvenlik bildirimi gönderilemedi:",e)}
+}
 
 async function enforceMfa(){
  const a=await db.auth.mfa.getAuthenticatorAssuranceLevel();if(a.error)throw a.error;
