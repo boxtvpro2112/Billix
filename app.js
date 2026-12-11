@@ -146,7 +146,7 @@ async function openMfa(){
   const r=await db.auth.mfa.listFactors();if(r.error)throw r.error;
   const verified=(r.data?.totp||[]).find(f=>f.status==="verified");
   const pending=(r.data?.all||[]).find(f=>f.factor_type==="totp"&&f.status==="unverified");
-  if(verified){$("mfaStatus").textContent="Etkin: Authenticator doğrulaması açık.";$("mfaManage").classList.remove("hide");return}
+  if(verified){$("mfaStatus").textContent="Etkin: Authenticator doğrulaması açık.";$("mfaManage").classList.remove("hide");$("recoveryOutput").classList.add("hide");$("recoveryCopy").classList.add("hide");$("recoveryNotice").textContent="Kodları oluşturduğunda yalnızca bir kez görüntülenir. Güvenli bir yere kaydet.";return}
   $("mfaSetup").classList.remove("hide");
   if(pending){mfaPendingFactor=pending.id;$("mfaStatus").textContent="Kurulum beklemede. Authenticator uygulamasındaki kodu girerek tamamla."}
   else{
@@ -163,6 +163,25 @@ $("mfaVerifyForm").onsubmit=async e=>{
  const b=$("mfaVerifyForm").querySelector("button");b.disabled=true;
  try{const r=await db.auth.mfa.verify({factorId:mfaPendingFactor,challengeId:mfaChallengeId,code});if(r.error)throw r.error;say("İki aşamalı doğrulama etkinleştirildi.");await openMfa()}
  catch(e){fail(e)}finally{b.disabled=false}
+};
+$("recoveryGenerate").onclick=async()=>{
+ if(!confirm("Yeni 10 kurtarma kodu oluşturulsun mu? Önceki tüm kodlar geçersiz olacak."))return;
+ const b=$("recoveryGenerate");b.disabled=true;
+ try{
+  const session=(await db.auth.getSession()).data?.session;
+  if(!session?.access_token)throw new Error("Oturum bulunamadı. Yeniden giriş yap.");
+  const response=await fetch("/api/recovery-codes",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({action:"generate"})});
+  const result=await response.json();
+  if(!response.ok||!result.ok)throw new Error(result.error||"Kurtarma kodları oluşturulamadı.");
+  $("recoveryOutput").textContent=result.codes.join("\\n");
+  $("recoveryOutput").classList.remove("hide");$("recoveryCopy").classList.remove("hide");
+  $("recoveryNotice").textContent="Bu 10 kod yalnızca şimdi gösteriliyor. Güvenli bir yere kaydet; tekrar görüntülenemez. Her kod tek kullanımlıktır.";
+  say("10 yeni kurtarma kodu oluşturuldu.");
+ }catch(e){fail(e)}finally{b.disabled=false}
+};
+$("recoveryCopy").onclick=async()=>{
+ try{await navigator.clipboard.writeText($("recoveryOutput").textContent);say("Kurtarma kodları kopyalandı.");}
+ catch(e){say("Kopyalama desteklenmedi. Kodları seçip elle kopyalayabilirsin.");}
 };
 $("mfaDisable").onclick=async()=>{
  if(!confirm("Authenticator doğrulamasını kapatmak istediğine emin misin?"))return;
