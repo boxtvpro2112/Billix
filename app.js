@@ -230,9 +230,19 @@ async function enforceMfa(){
  const factor=(f.data?.totp||[]).find(x=>x.status==="verified");
  if(!factor)throw new Error("Hesap ikinci doğrulama gerektiriyor ancak etkin Authenticator faktörü bulunamadı.");
  const c=await db.auth.mfa.challenge({factorId:factor.id});if(c.error)throw c.error;
- const code=prompt("Billix iki aşamalı doğrulama: Authenticator uygulamandaki 6 haneli kodu gir.");
- if(!code||!/^[0-9]{6}$/.test(code)){await db.auth.signOut();throw new Error("İki aşamalı doğrulama tamamlanmadı. Yeniden giriş yapabilirsin.")}
- const v=await db.auth.mfa.verify({factorId:factor.id,challengeId:c.data.id,code});if(v.error)throw v.error;
+ const code=prompt("Billix iki aşamalı doğrulama: Authenticator kodunu veya kurtarma kodunu gir.");
+ if(!code){await db.auth.signOut();throw new Error("İki aşamalı doğrulama tamamlanmadı. Yeniden giriş yapabilirsin.")}
+ if(/^[0-9a-f]{8}(?:-[0-9a-f]{8}){3}$/i.test(code.trim())){
+  const session=(await db.auth.getSession()).data?.session;
+  const response=await fetch("/api/recovery-codes",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({action:"verify",code:code.trim()})});
+  const result=await response.json();
+  if(!response.ok||!result.ok)throw new Error(result.error||"Kurtarma doğrulaması başarısız.");
+  if(!result.valid)throw new Error("Kurtarma kodu geçersiz, daha önce kullanılmış veya deneme sınırı aşılmış.");
+  say("Kurtarma kodu kabul edildi. Bu kod artık kullanılamaz. İlk fırsatta Authenticator cihazını yeniden kur.");
+  return true;
+ }
+ if(!/^[0-9]{6}$/.test(code.trim())){await db.auth.signOut();throw new Error("6 haneli Authenticator kodu veya geçerli kurtarma kodu gir.")}
+ const v=await db.auth.mfa.verify({factorId:factor.id,challengeId:c.data.id,code:code.trim()});if(v.error)throw v.error;
  return true;
 }
 
