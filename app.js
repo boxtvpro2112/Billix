@@ -149,7 +149,7 @@ async function trackLoginAlert(){
   const result=await response.json().catch(()=>({}));
   if(!response.ok){console.warn("Billix security alert:",result.error||response.status);return}
   if(result.suspicious){
-   say(result.newDevice?"Yeni bir cihazdan giriş algılandı. E-posta bildirimi gönderildi.":"Yeni bir ağdan giriş algılandı. E-posta bildirimi gönderildi.");
+   say(result.emailSent?(result.newDevice?"Yeni cihazdan giriş algılandı. E-posta uyarısı gönderildi.":"Yeni ağdan giriş algılandı. E-posta uyarısı gönderildi."):"Şüpheli giriş algılandı. E-posta uyarısı için sunucu ayarları eksik.");
   }
  }catch(e){console.warn("Giriş güvenlik bildirimi gönderilemedi:",e)}
 }
