@@ -3,13 +3,49 @@ const $=id=>document.getElementById(id);
 const U="billix_url",K="billix_key";
 let db=null,user=null,business=null,businesses=[],items=[],tx=[],mode="login",submitAction=null,recoveryMode=false;
 const money=n=>new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY"}).format(Number(n)||0);
+const TURNSTILE_SITE_KEY="0x4AAAAAAGrE9ott0U0PA1m0fAf343pQIk";
+let turnstileWidgetId=null,turnstileToken="",turnstileReady=null;
+function loadTurnstile(){
+ if(window.turnstile)return Promise.resolve(window.turnstile);
+ if(turnstileReady)return turnstileReady;
+ turnstileReady=new Promise((resolve,reject)=>{
+  const script=document.createElement("script");
+  script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+  script.async=true;script.defer=true;
+  script.onload=()=>window.turnstile?resolve(window.turnstile):reject(new Error("Robot doğrulaması yüklenemedi."));
+  script.onerror=()=>reject(new Error("Robot doğrulaması yüklenemedi. İnternet bağlantını kontrol et."));
+  document.head.appendChild(script);
+ });
+ return turnstileReady;
+}
+async function initCaptcha(){
+ try{
+  const ts=await loadTurnstile();
+  if(turnstileWidgetId!==null)return;
+  turnstileWidgetId=ts.render("#turnstileWidget",{
+   sitekey:TURNSTILE_SITE_KEY,theme:"dark",size:"flexible",
+   callback:token=>{turnstileToken=token},
+   "expired-callback":()=>{turnstileToken=""},
+   "error-callback":()=>{turnstileToken="";say("Robot doğrulaması yüklenemedi. Sayfayı yenileyip tekrar dene.")}
+  });
+ }catch(e){console.error(e);say(e.message||"Robot doğrulaması yüklenemedi.")}
+}
+async function getCaptchaToken(){
+ if(!turnstileToken)throw new Error("Lütfen önce robot doğrulamasını tamamla.");
+ return turnstileToken;
+}
+function resetCaptcha(){
+ turnstileToken="";
+ if(turnstileWidgetId!==null&&window.turnstile)window.turnstile.reset(turnstileWidgetId);
+}
+
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=()=>new Date().toISOString().slice(0,10);
 function say(s){$("toast").textContent=s;$("toast").classList.add("show");clearTimeout(say.timer);say.timer=setTimeout(()=>$("toast").classList.remove("show"),3000)}
 function fail(e){let m=e?.message||"Bir hata oluştu.";if(/Invalid login credentials/i.test(m))m="E-posta veya şifre hatalı.";if(/Email not confirmed/i.test(m))m="Önce e-posta adresini doğrula.";say(m);console.error(e)}
 function connect(){let u=localStorage.getItem(U),k=localStorage.getItem(K);if(!u||!k){$("setup").classList.remove("hide");$("auth").classList.add("hide");return false}try{db=createClient(u,k);return true}catch(e){fail(e);return false}}
 $("setupForm").onsubmit=e=>{e.preventDefault();let u=$("sbUrl").value.trim().replace(/\/$/,""),k=$("sbKey").value.trim();if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(u)){say("Supabase URL biçimini kontrol et.");return}localStorage.setItem(U,u);localStorage.setItem(K,k);location.reload()};
-function authMode(m){mode=m;let s=m==="signup";$("authTitle").textContent=s?"Hesabını oluştur":"Tekrar hoş geldin";$("authInfo").textContent=s?"İşletme finansını takip etmeye başla.":"İşletme paneline devam etmek için giriş yap.";$("nameWrap").classList.toggle("hide",!s);$("fullName").required=s;$("authSubmit").textContent=s?"Hesap oluştur →":"Giriş yap →";$("switchInfo").textContent=s?"Zaten hesabın var mı?":"Henüz hesabın yok mu?";$("switchAuth").textContent=s?"Giriş yap":"Hesap oluştur"}
+function authMode(m){mode=m;resetCaptcha();let s=m==="signup";$("authTitle").textContent=s?"Hesabını oluştur":"Tekrar hoş geldin";$("authInfo").textContent=s?"İşletme finansını takip etmeye başla.":"İşletme paneline devam etmek için giriş yap.";$("nameWrap").classList.toggle("hide",!s);$("fullName").required=s;$("authSubmit").textContent=s?"Hesap oluştur →":"Giriş yap →";$("switchInfo").textContent=s?"Zaten hesabın var mı?":"Henüz hesabın yok mu?";$("switchAuth").textContent=s?"Giriş yap":"Hesap oluştur"}
 $("switchAuth").onclick=()=>authMode(mode==="login"?"signup":"login");
 function showRecoveryScreen(){
  recoveryMode=true;
@@ -29,10 +65,11 @@ $("forgotPassword").onclick=async()=>{
  if(!email){say("Önce e-posta adresini yaz.");$("email").focus();return}
  const b=$("forgotPassword");b.disabled=true;
  try{
-  const r=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});
+  const captchaToken=await getCaptchaToken();
+  const r=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin,captchaToken});
   if(r.error)throw r.error;
   say("Şifre sıfırlama bağlantısı gönderildi. Gelen kutunu ve spam klasörünü kontrol et.");
- }catch(e){fail(e)}finally{b.disabled=false}
+ }catch(e){fail(e)}finally{b.disabled=false;resetCaptcha()}
 };
 $("resetForm").onsubmit=async e=>{
  e.preventDefault();
@@ -58,10 +95,22 @@ $("resetForm").onsubmit=async e=>{
  }catch(e){fail(e)}finally{if(b)b.disabled=false}
 };
 
-$("authForm").onsubmit=async e=>{e.preventDefault();$("authSubmit").disabled=true;try{let r;if(mode==="signup")r=await db.auth.signUp({email:$("email").value.trim(),password:$("password").value,options:{data:{full_name:$("fullName").value.trim()}}});else r=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(r.error)throw r.error;if(mode==="signup"&&!r.data.session){say("Kayıt başarılı. E-postanı doğrula, ardından giriş yap.");return}user=r.data.user;await enforceMfa();await trackLoginAlert();await loadBusinesses()}catch(e){fail(e)}finally{$("authSubmit").disabled=false}};
+$("authForm").onsubmit=async e=>{
+ e.preventDefault();$("authSubmit").disabled=true;
+ try{
+  const captchaToken=await getCaptchaToken();
+  let r;
+  if(mode==="signup")r=await db.auth.signUp({email:$("email").value.trim(),password:$("password").value,options:{data:{full_name:$("fullName").value.trim()},captchaToken}});
+  else r=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value,options:{captchaToken}});
+  if(r.error)throw r.error;
+  if(mode==="signup"&&!r.data.session){say("Kayıt başarılı. E-postanı doğrula, ardından giriş yap.");return}
+  user=r.data.user;await enforceMfa();await trackLoginAlert();await loadBusinesses();
+ }catch(e){fail(e)}finally{$("authSubmit").disabled=false;resetCaptcha()}
+};
 
 
 async function start(){
+ initCaptcha();
  if(!connect())return;
  // Supabase recovery links return to this page with type=recovery in the URL hash.
  if(new URLSearchParams(window.location.hash.slice(1)).get("type")==="recovery")showRecoveryScreen();
