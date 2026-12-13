@@ -139,10 +139,15 @@ function closeRecoverySetup(){
  $("recoverySetupModal").classList.add("hide");
  $("recoverySetupForm").classList.remove("hide");
  $("recoverySetupResult").classList.add("hide");
+ $("recoverySetupCopy").classList.add("hide");
  $("recoveryContinue").classList.add("hide");
  $("recoverySetupCode").value="";
  recoveryEnrollFactor=null;recoveryEnrollChallenge=null;recoveryCodesReady=false;
 }
+$("recoverySetupCopy").onclick=async()=>{
+ try{await navigator.clipboard.writeText($("recoverySetupResult").textContent);say("Yeni kurtarma kodları kopyalandı.");}
+ catch(e){say("Kopyalama desteklenmedi. Kodları seçip elle kopyalayabilirsin.");}
+};
 $("recoveryContinue").onclick=async()=>{
  if(!recoveryCodesReady)return;
  closeRecoverySetup();
@@ -172,8 +177,9 @@ $("recoverySetupForm").onsubmit=async e=>{
   const result=await response.json();
   if(!response.ok||!result.ok)throw new Error(result.error||"Yeni kurtarma kodları üretilemedi. Hesabın yeni Authenticator ile korunuyor; kodları Hesap güvenliği bölümünden üretebilirsin.");
   $("recoverySetupForm").classList.add("hide");
-  $("recoverySetupResult").textContent=result.codes.join("\\n");
+  $("recoverySetupResult").textContent=result.codes.join("\n");
   $("recoverySetupResult").classList.remove("hide");
+  $("recoverySetupCopy").classList.remove("hide");
   $("recoveryContinue").classList.remove("hide");
   recoveryCodesReady=true;
   say("Yeni Authenticator etkin. Eski doğrulama faktörleri kaldırıldı.");
