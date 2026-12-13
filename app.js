@@ -104,7 +104,7 @@ $("authForm").onsubmit=async e=>{
   else r=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value,options:{captchaToken}});
   if(r.error)throw r.error;
   if(mode==="signup"&&!r.data.session){say("Kayıt başarılı. E-postanı doğrula, ardından giriş yap.");return}
-  user=r.data.user;await enforceMfa();await trackLoginAlert();await loadBusinesses();
+  user=r.data.user;if(!(await enforceMfa()))return;await trackLoginAlert();await loadBusinesses();
  }catch(e){fail(e)}finally{$("authSubmit").disabled=false;resetCaptcha()}
 };
 
@@ -127,13 +127,58 @@ async function start(){
  if(r.error){fail(r.error);return}
  if(r.data.session&&!recoveryMode){
   user=r.data.session.user;
-  await enforceMfa();
+  if(!(await enforceMfa()))return;
   await trackLoginAlert();
   await loadBusinesses();
  }
 }
 
 let mfaPendingFactor=null,mfaChallengeId=null;
+let recoveryEnrollFactor=null,recoveryEnrollChallenge=null,recoveryCodesReady=false;
+function closeRecoverySetup(){
+ $("recoverySetupModal").classList.add("hide");
+ $("recoverySetupForm").classList.remove("hide");
+ $("recoverySetupResult").classList.add("hide");
+ $("recoveryContinue").classList.add("hide");
+ $("recoverySetupCode").value="";
+ recoveryEnrollFactor=null;recoveryEnrollChallenge=null;recoveryCodesReady=false;
+}
+$("recoveryContinue").onclick=async()=>{
+ if(!recoveryCodesReady)return;
+ closeRecoverySetup();
+ await trackLoginAlert();
+ await loadBusinesses();
+};
+$("recoverySetupForm").onsubmit=async e=>{
+ e.preventDefault();
+ const code=$("recoverySetupCode").value.trim();
+ if(!recoveryEnrollFactor||!recoveryEnrollChallenge){say("Yeni doğrulama kurulumu bulunamadı. Tekrar giriş yap.");return}
+ if(!/^[0-9]{6}$/.test(code)){say("Authenticator uygulamasındaki 6 haneli kodu gir.");return}
+ const b=$("recoverySetupForm").querySelector("button");b.disabled=true;
+ try{
+  const verified=await db.auth.mfa.verify({factorId:recoveryEnrollFactor,challengeId:recoveryEnrollChallenge,code});
+  if(verified.error)throw verified.error;
+  const assurance=await db.auth.mfa.getAuthenticatorAssuranceLevel();
+  if(assurance.error)throw assurance.error;
+  if(assurance.data?.currentLevel!=="aal2")throw new Error("Yeni Authenticator doğrulandı ancak güvenlik seviyesi yükselmedi. Tekrar giriş yapıp kontrol et.");
+  const listed=await db.auth.mfa.listFactors();if(listed.error)throw listed.error;
+  const others=(listed.data?.totp||[]).filter(f=>f.status==="verified"&&f.id!==recoveryEnrollFactor);
+  for(const factor of others){
+   const removed=await db.auth.mfa.unenroll({factorId:factor.id});
+   if(removed.error)console.warn("Eski MFA faktörü kaldırılamadı:",removed.error);
+  }
+  const session=(await db.auth.getSession()).data?.session;
+  const response=await fetch("/api/recovery-codes",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({action:"generate"})});
+  const result=await response.json();
+  if(!response.ok||!result.ok)throw new Error(result.error||"Yeni kurtarma kodları üretilemedi. Hesabın yeni Authenticator ile korunuyor; kodları Hesap güvenliği bölümünden üretebilirsin.");
+  $("recoverySetupForm").classList.add("hide");
+  $("recoverySetupResult").textContent=result.codes.join("\\n");
+  $("recoverySetupResult").classList.remove("hide");
+  $("recoveryContinue").classList.remove("hide");
+  recoveryCodesReady=true;
+  say("Yeni Authenticator etkin. Eski doğrulama faktörleri kaldırıldı.");
+ }catch(err){fail(err)}finally{b.disabled=false}
+};
 $("security").onclick=openMfa;
 $("mfaClose").onclick=closeMfa;
 $("mfaModal").onclick=e=>{if(e.target===$("mfaModal"))closeMfa()};
@@ -222,12 +267,28 @@ async function trackLoginAlert(){
  }catch(e){console.warn("Giriş güvenlik bildirimi gönderilemedi:",e)}
 }
 
+async function beginRecoveryEnrollment(){
+ const enrollment=await db.auth.mfa.enroll({factorType:"totp",friendlyName:"Billix Yeni Authenticator"});
+ if(enrollment.error)throw enrollment.error;
+ recoveryEnrollFactor=enrollment.data.id;
+ $("recoveryNewQr").src=enrollment.data.totp.qr_code;
+ $("recoveryNewSecret").textContent=enrollment.data.totp.secret;
+ const challenge=await db.auth.mfa.challenge({factorId:recoveryEnrollFactor});
+ if(challenge.error)throw challenge.error;
+ recoveryEnrollChallenge=challenge.data.id;
+ $("recoverySetupModal").classList.remove("hide");
+ $("recoverySetupForm").classList.remove("hide");
+ $("recoverySetupResult").classList.add("hide");
+ $("recoveryContinue").classList.add("hide");
+ $("recoverySetupCode").value="";
+ $("recoverySetupCode").focus();
+}
 async function enforceMfa(){
  const a=await db.auth.mfa.getAuthenticatorAssuranceLevel();if(a.error)throw a.error;
  const d=a.data||{};
  if(d.nextLevel!=="aal2"||d.currentLevel==="aal2")return true;
  const f=await db.auth.mfa.listFactors();if(f.error)throw f.error;
- const factor=(f.data?.totp||[]).find(x=>x.status==="verified");
+ const factor=(f.data?.totp||[]).filter(x=>x.status==="verified").sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))[0];
  if(!factor)throw new Error("Hesap ikinci doğrulama gerektiriyor ancak etkin Authenticator faktörü bulunamadı.");
  const c=await db.auth.mfa.challenge({factorId:factor.id});if(c.error)throw c.error;
  const code=prompt("Billix iki aşamalı doğrulama: Authenticator kodunu veya kurtarma kodunu gir.");
@@ -238,8 +299,8 @@ async function enforceMfa(){
   const result=await response.json();
   if(!response.ok||!result.ok)throw new Error(result.error||"Kurtarma doğrulaması başarısız.");
   if(!result.valid)throw new Error("Kurtarma kodu geçersiz, daha önce kullanılmış veya deneme sınırı aşılmış.");
-  say("Kurtarma kodu kabul edildi. Bu kod artık kullanılamaz. İlk fırsatta Authenticator cihazını yeniden kur.");
-  return true;
+  await beginRecoveryEnrollment();
+  return false;
  }
  if(!/^[0-9]{6}$/.test(code.trim())){await db.auth.signOut();throw new Error("6 haneli Authenticator kodu veya geçerli kurtarma kodu gir.")}
  const v=await db.auth.mfa.verify({factorId:factor.id,challengeId:c.data.id,code:code.trim()});if(v.error)throw v.error;
