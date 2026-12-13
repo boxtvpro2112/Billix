@@ -58,8 +58,6 @@ async function connect(){
   $("setup").classList.remove("hide");
   $("setup").querySelector("h2").textContent="Billix şu anda kullanılamıyor";
   $("setup").querySelector("p").textContent="Teknik bir bağlantı sorunu oluştu. Lütfen birkaç dakika sonra tekrar dene.";
-  $("setup").querySelector("form").classList.add("hide");
-  $("setup").querySelector(".hint").classList.add("hide");
   console.error("Billix configuration:",e);
   return false;
  }
