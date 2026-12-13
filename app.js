@@ -1,5 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const $=id=>document.getElementById(id);
+const retryConfig=document.getElementById("retryConfig");
+if(retryConfig)retryConfig.addEventListener("click",()=>location.reload());
 
 let db=null,user=null,business=null,businesses=[],items=[],tx=[],mode="login",submitAction=null,recoveryMode=false;
 const money=n=>new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY"}).format(Number(n)||0);
