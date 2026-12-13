@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const $=id=>document.getElementById(id);
-const U="billix_url",K="billix_key";
+
 let db=null,user=null,business=null,businesses=[],items=[],tx=[],mode="login",submitAction=null,recoveryMode=false;
 const money=n=>new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY"}).format(Number(n)||0);
 const TURNSTILE_SITE_KEY="0x4AAAAAAGrE9hTMZ1nYcbYo";
@@ -43,8 +43,25 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const today=()=>new Date().toISOString().slice(0,10);
 function say(s){$("toast").textContent=s;$("toast").classList.add("show");clearTimeout(say.timer);say.timer=setTimeout(()=>$("toast").classList.remove("show"),3000)}
 function fail(e){let m=e?.message||"Bir hata oluştu.";if(/Invalid login credentials/i.test(m))m="E-posta veya şifre hatalı.";if(/Email not confirmed/i.test(m))m="Önce e-posta adresini doğrula.";say(m);console.error(e)}
-function connect(){let u=localStorage.getItem(U),k=localStorage.getItem(K);if(!u||!k){$("setup").classList.remove("hide");$("auth").classList.add("hide");return false}try{db=createClient(u,k);return true}catch(e){fail(e);return false}}
-$("setupForm").onsubmit=e=>{e.preventDefault();let u=$("sbUrl").value.trim().replace(/\/$/,""),k=$("sbKey").value.trim();if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(u)){say("Supabase URL biçimini kontrol et.");return}localStorage.setItem(U,u);localStorage.setItem(K,k);location.reload()};
+async function connect(){
+ $("setup").classList.add("hide");
+ $("auth").classList.add("hide");
+ try{
+  const response=await fetch("/api/config",{method:"GET",cache:"no-store",headers:{"Accept":"application/json"}});
+  const config=await response.json();
+  if(!response.ok||!config.url||!config.anonKey)throw new Error(config.error||"Billix bağlantısı şu anda hazır değil. Lütfen daha sonra tekrar dene.");
+  db=createClient(config.url,config.anonKey);
+  return true;
+ }catch(e){
+  $("setup").classList.remove("hide");
+  $("setup").querySelector("h2").textContent="Billix şu anda kullanılamıyor";
+  $("setup").querySelector("p").textContent="Teknik bir bağlantı sorunu oluştu. Lütfen birkaç dakika sonra tekrar dene.";
+  $("setup").querySelector("form").classList.add("hide");
+  $("setup").querySelector(".hint").classList.add("hide");
+  console.error("Billix configuration:",e);
+  return false;
+ }
+}
 function authMode(m){mode=m;resetCaptcha();let s=m==="signup";$("authTitle").textContent=s?"Hesabını oluştur":"Tekrar hoş geldin";$("authInfo").textContent=s?"İşletme finansını takip etmeye başla.":"İşletme paneline devam etmek için giriş yap.";$("nameWrap").classList.toggle("hide",!s);$("fullName").required=s;$("authSubmit").textContent=s?"Hesap oluştur →":"Giriş yap →";$("switchInfo").textContent=s?"Zaten hesabın var mı?":"Henüz hesabın yok mu?";$("switchAuth").textContent=s?"Giriş yap":"Hesap oluştur"}
 $("switchAuth").onclick=()=>authMode(mode==="login"?"signup":"login");
 function showRecoveryScreen(){
@@ -111,7 +128,7 @@ $("authForm").onsubmit=async e=>{
 
 async function start(){
  initCaptcha();
- if(!connect())return;
+ if(!(await connect()))return;
  // Supabase recovery links return to this page with type=recovery in the URL hash.
  if(new URLSearchParams(window.location.hash.slice(1)).get("type")==="recovery")showRecoveryScreen();
  // Subscribe before getSession so the PASSWORD_RECOVERY event cannot be missed.
@@ -389,7 +406,7 @@ function renderReports(){
 }
 $("period").onchange=renderOverview;$("reportPeriod").onchange=renderReports;$("trendPeriod").onchange=drawProfitLine;
 function go(v){document.querySelectorAll(".view").forEach(x=>x.classList.add("hide"));$(v).classList.remove("hide");document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x.dataset.view===v));$("pageTitle").textContent=({overview:"Genel bakış",transactions:"İşlemler",items:"Ürün ve kalemler",reports:"Raporlar",community:"Topluluk"})[v];$("sidebar").classList.remove("open");if(v==="reports")renderReports();if(v==="community")loadCommunity()}
-document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>go(b.dataset.view));$("menu").onclick=()=>$("sidebar").classList.toggle("open");$("settings").onclick=()=>{if(confirm("Supabase bağlantı bilgilerini sıfırlayıp yeniden kurmak istiyor musun?")){localStorage.removeItem(U);localStorage.removeItem(K);location.reload()}};async function logout(){try{const r=await db.auth.signOut();if(r.error)throw r.error;user=null;business=null;businesses=[];items=[];tx=[];$("app").classList.add("hide");$("auth").classList.remove("hide");resetCaptcha();say("Güvenli çıkış yapıldı.")}catch(e){fail(e)}}$("logout").onclick=logout;$("headerLogout").onclick=logout;window.onresize=()=>{if(!$("overview").classList.contains("hide"))draw($("chart"),monthly(6));if(!$("reports").classList.contains("hide")){let rs=sums(filtered($("reportPeriod").value));drawProfitPie(rs.income,rs.expense);drawProfitLine()}};
+document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>go(b.dataset.view));$("menu").onclick=()=>$("sidebar").classList.toggle("open");$("settings").onclick=()=>say("Billix bağlantısı merkezi olarak yönetilir.");async function logout(){try{const r=await db.auth.signOut();if(r.error)throw r.error;user=null;business=null;businesses=[];items=[];tx=[];$("app").classList.add("hide");$("auth").classList.remove("hide");resetCaptcha();say("Güvenli çıkış yapıldı.")}catch(e){fail(e)}}$("logout").onclick=logout;$("headerLogout").onclick=logout;window.onresize=()=>{if(!$("overview").classList.contains("hide"))draw($("chart"),monthly(6));if(!$("reports").classList.contains("hide")){let rs=sums(filtered($("reportPeriod").value));drawProfitPie(rs.income,rs.expense);drawProfitLine()}};
 
 const communities={
  girisimcilik:{name:"girisimcilik",description:"Türkiye'den girişimcilik deneyimleri, iş kurma ve büyütme üzerine paylaşımlar.",url:"https://www.reddit.com/r/girisimcilik/"},
