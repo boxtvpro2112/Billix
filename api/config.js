@@ -6,9 +6,9 @@ module.exports = function handler(req, res) {
     res.statusCode = 405;
     return res.end(JSON.stringify({ error: "Method not allowed." }));
   }
-  const url = (process.env.SUPABASE_URL || "").replace(/\\/$/, "");
+  const url = (process.env.SUPABASE_URL || "").replace(/\/$/, "");
   const anonKey = process.env.SUPABASE_ANON_KEY || "";
-  if (!/^https:\/\/[a-z0-9-]+\\.supabase\\.co$/i.test(url) || !anonKey) {
+  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url) || !anonKey) {
     res.statusCode = 503;
     return res.end(JSON.stringify({ error: "Billix bağlantısı yapılandırılmamış." }));
   }
