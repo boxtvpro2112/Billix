@@ -53,6 +53,9 @@ async function connect(){
   const config=await response.json();
   if(!response.ok||!config.url||!config.anonKey)throw new Error(config.error||"Billix bağlantısı şu anda hazır değil. Lütfen daha sonra tekrar dene.");
   db=createClient(config.url,config.anonKey);
+  // Bağlantı başarılıysa giriş ekranını tekrar görünür yap.
+  $("setup").classList.add("hide");
+  $("auth").classList.remove("hide");
   return true;
  }catch(e){
   $("setup").classList.remove("hide");
