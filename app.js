@@ -329,11 +329,27 @@ async function trackLoginAlert(){
 }
 
 async function beginRecoveryEnrollment(){
- const enrollment=await db.auth.mfa.enroll({factorType:"totp",friendlyName:"Billix Yeni Authenticator"});
- if(enrollment.error)throw enrollment.error;
- recoveryEnrollFactor=enrollment.data.id;
- $("recoveryNewQr").src=enrollment.data.totp.qr_code;
- $("recoveryNewSecret").textContent=enrollment.data.totp.secret;
+ // Reuse an unfinished setup instead of creating duplicate TOTP factors.
+ const listed=await db.auth.mfa.listFactors();
+ if(listed.error)throw listed.error;
+ const pending=(listed.data?.totp||[]).find(f=>f.status==="unverified"&&f.friendly_name==="Billix Yeni Authenticator");
+ let factorId=pending?.id,totpData=null;
+ if(!pending){
+  // Supabase requires friendly names to be unique for a user; suffix each new enrollment.
+  const friendlyName="Billix Yeni Authenticator "+Date.now().toString(36);
+  const enrollment=await db.auth.mfa.enroll({factorType:"totp",friendlyName});
+  if(enrollment.error)throw enrollment.error;
+  factorId=enrollment.data.id;
+  totpData=enrollment.data.totp;
+ }
+ recoveryEnrollFactor=factorId;
+ if(totpData){
+  $("recoveryNewQr").src=totpData.qr_code;
+  $("recoveryNewSecret").textContent=totpData.secret;
+ }else{
+  $("recoveryNewQr").removeAttribute("src");
+  $("recoveryNewSecret").textContent="Önceki kurulum beklemede. Authenticator uygulamanızdaki mevcut Billix kaydını kullanın.";
+ }
  const challenge=await db.auth.mfa.challenge({factorId:recoveryEnrollFactor});
  if(challenge.error)throw challenge.error;
  recoveryEnrollChallenge=challenge.data.id;
