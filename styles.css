@@ -94,3 +94,16 @@
 \n.recovery-tools{display:grid;gap:9px;margin:12px 0 16px}.recovery-output{white-space:pre-wrap;overflow-wrap:anywhere;background:#090909;border:1px solid #5b4815;border-radius:10px;padding:14px;color:#ffe27a;font:600 12px/1.9 monospace;user-select:all}.recovery-tools .hint{margin:0}\n
 /* New-user welcome and mandatory MFA onboarding */
 .welcome-modal{max-width:540px}.welcome-modal>p{color:var(--muted);font-size:13px;line-height:1.7}.welcome-benefits{display:grid;gap:9px;margin:14px 0}.welcome-benefits>div{display:grid;gap:3px;padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:#101010}.welcome-benefits b{color:#ffe27a;font-size:13px}.welcome-benefits span{color:var(--muted);font-size:11px;line-height:1.5}.welcome-modal .notice{padding:14px;line-height:1.7;font-size:12px}.welcome-modal .hint{margin:10px 0 0;text-align:center}
+
+/* Live password strength feedback */
+.password-strength{margin:-5px 0 16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0d0d0d}
+.strength-track{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:8px}
+.strength-track span{height:5px;border-radius:9px;background:#343434;transition:background .18s}
+.password-strength.is-weak .strength-track span.filled{background:#ff596b}
+.password-strength.is-medium .strength-track span.filled{background:#e6b83f}
+.password-strength.is-strong .strength-track span.filled{background:#45c98a}
+.strength-caption{display:flex;flex-direction:column;gap:3px;font-size:11px}
+.strength-caption b{color:#ddd}.strength-caption strong{color:#ff596b}
+.password-strength.is-medium .strength-caption strong{color:#e6b83f}
+.password-strength.is-strong .strength-caption strong{color:#45c98a}
+.strength-caption small{color:var(--muted);font-size:10px;line-height:1.5}
