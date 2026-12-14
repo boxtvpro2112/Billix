@@ -72,14 +72,14 @@ function passwordStrength(value){
  if(!p)return {level:0,label:"Kötü",hint:"Daha güçlü bir şifre oluştur."};
  const lower=p.toLowerCase();
  const common=["123456","12345678","password","qwerty","asdfgh","iloveyou","admin","111111","000000","abc123","parola","sifre","şifre"];
- if(p.length<8||common.some(x=>lower===x)||/^(.)\\1+$/.test(p)||/^(0123|1234|2345|3456|4567|5678|6789|9876|8765|7654)/.test(p))return {level:0,label:"Kötü",hint:"En az 8 karakter kullan; tahmin edilebilir dizilerden kaçın."};
+ if(p.length<8||common.some(x=>lower===x)||/^(.)\1+$/.test(p)||/^(0123|1234|2345|3456|4567|5678|6789|9876|8765|7654)/.test(p))return {level:0,label:"Kötü",hint:"En az 8 karakter kullan; tahmin edilebilir dizilerden kaçın."};
  let score=0;
  if(p.length>=8)score++;
  if(p.length>=12)score++;
  if(p.length>=16)score++;
  const kinds=[/[a-z]/.test(p),/[A-Z]/.test(p),/[0-9]/.test(p),/[^A-Za-z0-9]/.test(p)].filter(Boolean).length;
  score+=Math.max(0,kinds-1);
- if(/(.)\\1{2,}/.test(p))score--;
+ if(/(.)\1{2,}/.test(p))score--;
  if(/(0123|1234|2345|3456|4567|5678|6789|abcd|qwer|asdf)/i.test(p))score--;
  if(score<=1)return {level:0,label:"Kötü",hint:"Büyük-küçük harf, sayı ve sembol ekleyerek güçlendir."};
  if(score<=4)return {level:1,label:"Orta",hint:"Kabul edilebilir. Daha uzun ve çeşitli bir şifre daha güvenli olur."};
