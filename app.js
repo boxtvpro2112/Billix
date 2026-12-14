@@ -67,7 +67,35 @@ async function connect(){
 }
 function showWelcome(){$("app").classList.add("hide");$("auth").classList.add("hide");$("welcomeModal").classList.remove("hide")}
 $("welcomeContinue").onclick=async()=>{const b=$("welcomeContinue");b.disabled=true;try{$("welcomeModal").classList.add("hide");await beginRecoveryEnrollment()}catch(e){$("welcomeModal").classList.remove("hide");fail(e)}finally{b.disabled=false}};
-function authMode(m){mode=m;resetCaptcha();let s=m==="signup";$("authTitle").textContent=s?"Hesabını oluştur":"Tekrar hoş geldin";$("authInfo").textContent=s?"İşletme finansını takip etmeye başla.":"İşletme paneline devam etmek için giriş yap.";$("nameWrap").classList.toggle("hide",!s);$("fullName").required=s;$("authSubmit").textContent=s?"Hesap oluştur →":"Giriş yap →";$("switchInfo").textContent=s?"Zaten hesabın var mı?":"Henüz hesabın yok mu?";$("switchAuth").textContent=s?"Giriş yap":"Hesap oluştur"}
+function passwordStrength(value){
+ const p=String(value||"");
+ if(!p)return {level:0,label:"Kötü",hint:"Daha güçlü bir şifre oluştur."};
+ const lower=p.toLowerCase();
+ const common=["123456","12345678","password","qwerty","asdfgh","iloveyou","admin","111111","000000","abc123","parola","sifre","şifre"];
+ if(p.length<8||common.some(x=>lower===x)||/^(.)\\1+$/.test(p)||/^(0123|1234|2345|3456|4567|5678|6789|9876|8765|7654)/.test(p))return {level:0,label:"Kötü",hint:"En az 8 karakter kullan; tahmin edilebilir dizilerden kaçın."};
+ let score=0;
+ if(p.length>=8)score++;
+ if(p.length>=12)score++;
+ if(p.length>=16)score++;
+ const kinds=[/[a-z]/.test(p),/[A-Z]/.test(p),/[0-9]/.test(p),/[^A-Za-z0-9]/.test(p)].filter(Boolean).length;
+ score+=Math.max(0,kinds-1);
+ if(/(.)\\1{2,}/.test(p))score--;
+ if(/(0123|1234|2345|3456|4567|5678|6789|abcd|qwer|asdf)/i.test(p))score--;
+ if(score<=1)return {level:0,label:"Kötü",hint:"Büyük-küçük harf, sayı ve sembol ekleyerek güçlendir."};
+ if(score<=4)return {level:1,label:"Orta",hint:"Kabul edilebilir. Daha uzun ve çeşitli bir şifre daha güvenli olur."};
+ return {level:2,label:"Yüksek",hint:"Güçlü görünüyor. Bu şifreyi başka yerde kullanma."};
+}
+function renderPasswordStrength(inputId,boxId,labelId,hintId){
+ const input=$(inputId),box=$(boxId);if(!input||!box)return;
+ const result=passwordStrength(input.value);
+ box.classList.toggle("is-weak",result.level===0);box.classList.toggle("is-medium",result.level===1);box.classList.toggle("is-strong",result.level===2);
+ $(labelId).textContent=result.label;$(hintId).textContent=result.hint;
+ box.querySelectorAll(".strength-track span").forEach((bar,i)=>bar.classList.toggle("filled",i<=result.level&&!!input.value));
+ return result;
+}
+$("password").addEventListener("input",()=>renderPasswordStrength("password","passwordStrength","passwordStrengthLabel","passwordStrengthHint"));
+$("newPassword").addEventListener("input",()=>renderPasswordStrength("newPassword","newPasswordStrength","newPasswordStrengthLabel","newPasswordStrengthHint"));
+function authMode(m){mode=m;resetCaptcha();let s=m==="signup";$("passwordStrength").classList.toggle("hide",!s);renderPasswordStrength("password","passwordStrength","passwordStrengthLabel","passwordStrengthHint");$("authTitle").textContent=s?"Hesabını oluştur":"Tekrar hoş geldin";$("authInfo").textContent=s?"İşletme finansını takip etmeye başla.":"İşletme paneline devam etmek için giriş yap.";$("nameWrap").classList.toggle("hide",!s);$("fullName").required=s;$("authSubmit").textContent=s?"Hesap oluştur →":"Giriş yap →";$("switchInfo").textContent=s?"Zaten hesabın var mı?":"Henüz hesabın yok mu?";$("switchAuth").textContent=s?"Giriş yap":"Hesap oluştur"}
 $("switchAuth").onclick=()=>authMode(mode==="login"?"signup":"login");
 function showRecoveryScreen(){
  recoveryMode=true;
@@ -96,7 +124,8 @@ $("forgotPassword").onclick=async()=>{
 $("resetForm").onsubmit=async e=>{
  e.preventDefault();
  const p=$("newPassword").value;
- if(p.length<6){say("Şifre en az 6 karakter olmalı.");return}
+ const strength=renderPasswordStrength("newPassword","newPasswordStrength","newPasswordStrengthLabel","newPasswordStrengthHint");
+ if(!strength||strength.level===0){say("Zayıf şifre kabul edilmiyor. En az orta güvenlikte bir şifre oluştur.");$("newPassword").focus();return}
  const b=$("resetForm").querySelector('button[type="submit"],button:not([type])');
  if(b)b.disabled=true;
  try{
@@ -118,7 +147,9 @@ $("resetForm").onsubmit=async e=>{
 };
 
 $("authForm").onsubmit=async e=>{
- e.preventDefault();$("authSubmit").disabled=true;
+ e.preventDefault();
+ if(mode==="signup"){const strength=renderPasswordStrength("password","passwordStrength","passwordStrengthLabel","passwordStrengthHint");if(!strength||strength.level===0){say("Zayıf şifre kabul edilmiyor. En az orta güvenlikte bir şifre oluştur.");$("password").focus();return}}
+ $("authSubmit").disabled=true;
  try{
   const captchaToken=await getCaptchaToken();
   let r;
