@@ -314,17 +314,18 @@ async function beginRecoveryEnrollment(){
  $("recoverySetupCode").focus();
 }
 async function enforceMfa(){
- const a=await db.auth.mfa.getAuthenticatorAssuranceLevel();if(a.error)throw a.error;
- const d=a.data||{};
- if(d.nextLevel!=="aal2"||d.currentLevel==="aal2")return true;
- const f=await db.auth.mfa.listFactors();if(f.error)throw f.error;
- const factor=(f.data?.totp||[]).filter(x=>x.status==="verified").sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))[0];
+ const factors=await db.auth.mfa.listFactors();if(factors.error)throw factors.error;
+ const factor=(factors.data?.totp||[]).filter(x=>x.status==="verified").sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))[0];
  if(!factor){await beginRecoveryEnrollment();return false}
- const c=await db.auth.mfa.challenge({factorId:factor.id});if(c.error)throw c.error;
+ const assurance=await db.auth.mfa.getAuthenticatorAssuranceLevel();if(assurance.error)throw assurance.error;
+ const state=assurance.data||{};
+ if(state.currentLevel==="aal2")return true;
+ const challenge=await db.auth.mfa.challenge({factorId:factor.id});if(challenge.error)throw challenge.error;
  const code=prompt("Billix iki aşamalı doğrulama: Authenticator kodunu veya kurtarma kodunu gir.");
  if(!code){await db.auth.signOut();throw new Error("İki aşamalı doğrulama tamamlanmadı. Yeniden giriş yapabilirsin.")}
  if(/^[0-9a-f]{8}(?:-[0-9a-f]{8}){3}$/i.test(code.trim())){
   const session=(await db.auth.getSession()).data?.session;
+  if(!session?.access_token)throw new Error("Oturum bulunamadı. Yeniden giriş yap.");
   const response=await fetch("/api/recovery-codes",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({action:"verify",code:code.trim()})});
   const result=await response.json();
   if(!response.ok||!result.ok)throw new Error(result.error||"Kurtarma doğrulaması başarısız.");
@@ -333,7 +334,7 @@ async function enforceMfa(){
   return false;
  }
  if(!/^[0-9]{6}$/.test(code.trim())){await db.auth.signOut();throw new Error("6 haneli Authenticator kodu veya geçerli kurtarma kodu gir.")}
- const v=await db.auth.mfa.verify({factorId:factor.id,challengeId:c.data.id,code:code.trim()});if(v.error)throw v.error;
+ const verified=await db.auth.mfa.verify({factorId:factor.id,challengeId:challenge.data.id,code:code.trim()});if(verified.error)throw verified.error;
  return true;
 }
 
