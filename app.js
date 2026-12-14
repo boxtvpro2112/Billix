@@ -65,6 +65,8 @@ async function connect(){
   return false;
  }
 }
+function showWelcome(){$("app").classList.add("hide");$("auth").classList.add("hide");$("welcomeModal").classList.remove("hide")}
+$("welcomeContinue").onclick=async()=>{const b=$("welcomeContinue");b.disabled=true;try{$("welcomeModal").classList.add("hide");await beginRecoveryEnrollment()}catch(e){$("welcomeModal").classList.remove("hide");fail(e)}finally{b.disabled=false}};
 function authMode(m){mode=m;resetCaptcha();let s=m==="signup";$("authTitle").textContent=s?"Hesabını oluştur":"Tekrar hoş geldin";$("authInfo").textContent=s?"İşletme finansını takip etmeye başla.":"İşletme paneline devam etmek için giriş yap.";$("nameWrap").classList.toggle("hide",!s);$("fullName").required=s;$("authSubmit").textContent=s?"Hesap oluştur →":"Giriş yap →";$("switchInfo").textContent=s?"Zaten hesabın var mı?":"Henüz hesabın yok mu?";$("switchAuth").textContent=s?"Giriş yap":"Hesap oluştur"}
 $("switchAuth").onclick=()=>authMode(mode==="login"?"signup":"login");
 function showRecoveryScreen(){
@@ -120,11 +122,11 @@ $("authForm").onsubmit=async e=>{
  try{
   const captchaToken=await getCaptchaToken();
   let r;
-  if(mode==="signup")r=await db.auth.signUp({email:$("email").value.trim(),password:$("password").value,options:{data:{full_name:$("fullName").value.trim()},captchaToken}});
+  if(mode==="signup")r=await db.auth.signUp({email:$("email").value.trim(),password:$("password").value,options:{data:{full_name:$("fullName").value.trim(),billix_welcome_pending:true},captchaToken}});
   else r=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value,options:{captchaToken}});
   if(r.error)throw r.error;
   if(mode==="signup"&&!r.data.session){say("Kayıt başarılı. E-postanı doğrula, ardından giriş yap.");return}
-  user=r.data.user;if(!(await enforceMfa()))return;await trackLoginAlert();await loadBusinesses();
+  user=r.data.user;if(user?.user_metadata?.billix_welcome_pending){showWelcome();return}if(!(await enforceMfa()))return;await trackLoginAlert();await loadBusinesses();
  }catch(e){fail(e)}finally{$("authSubmit").disabled=false;resetCaptcha()}
 };
 
@@ -147,6 +149,7 @@ async function start(){
  if(r.error){fail(r.error);return}
  if(r.data.session&&!recoveryMode){
   user=r.data.session.user;
+  if(user?.user_metadata?.billix_welcome_pending){showWelcome();return}
   if(!(await enforceMfa()))return;
   await trackLoginAlert();
   await loadBusinesses();
@@ -186,6 +189,7 @@ $("recoverySetupForm").onsubmit=async e=>{
   const assurance=await db.auth.mfa.getAuthenticatorAssuranceLevel();
   if(assurance.error)throw assurance.error;
   if(assurance.data?.currentLevel!=="aal2")throw new Error("Yeni Authenticator doğrulandı ancak güvenlik seviyesi yükselmedi. Tekrar giriş yapıp kontrol et.");
+   const metadataUpdate=await db.auth.updateUser({data:{billix_welcome_pending:false}});if(metadataUpdate.error)throw metadataUpdate.error;
   const listed=await db.auth.mfa.listFactors();if(listed.error)throw listed.error;
   const others=(listed.data?.totp||[]).filter(f=>f.status==="verified"&&f.id!==recoveryEnrollFactor);
   for(const factor of others){
@@ -315,7 +319,7 @@ async function enforceMfa(){
  if(d.nextLevel!=="aal2"||d.currentLevel==="aal2")return true;
  const f=await db.auth.mfa.listFactors();if(f.error)throw f.error;
  const factor=(f.data?.totp||[]).filter(x=>x.status==="verified").sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))[0];
- if(!factor)throw new Error("Hesap ikinci doğrulama gerektiriyor ancak etkin Authenticator faktörü bulunamadı.");
+ if(!factor){await beginRecoveryEnrollment();return false}
  const c=await db.auth.mfa.challenge({factorId:factor.id});if(c.error)throw c.error;
  const code=prompt("Billix iki aşamalı doğrulama: Authenticator kodunu veya kurtarma kodunu gir.");
  if(!code){await db.auth.signOut();throw new Error("İki aşamalı doğrulama tamamlanmadı. Yeniden giriş yapabilirsin.")}
