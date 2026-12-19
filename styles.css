@@ -107,3 +107,6 @@
 .password-strength.is-medium .strength-caption strong{color:#e6b83f}
 .password-strength.is-strong .strength-caption strong{color:#45c98a}
 .strength-caption small{color:var(--muted);font-size:10px;line-height:1.5}
+
+/* Product Hunt featured badge */
+.product-hunt-badge{position:fixed;right:18px;bottom:18px;z-index:8;display:block;width:250px;max-width:calc(100vw - 28px);line-height:0;border-radius:7px;overflow:hidden;box-shadow:0 8px 28px #0008;transition:transform .2s ease,opacity .2s ease}.product-hunt-badge:hover{transform:translateY(-3px)}.product-hunt-badge img{display:block;width:100%;height:auto}@media(max-width:520px){.product-hunt-badge{right:12px;bottom:12px;width:210px}}@media(prefers-reduced-motion:reduce){.product-hunt-badge{transition:none}}
