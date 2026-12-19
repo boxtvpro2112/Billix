@@ -445,7 +445,7 @@ function drawProfitPie(income,expense){
  if(total<=0){x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.strokeStyle="#343434";x.lineWidth=r-inner;x.stroke();x.fillStyle="#a59bad";x.font="12px DM Sans";x.textAlign="center";x.fillText("Veri yok",cx,cy+4);$("pieLegend").innerHTML="";$("pieNote").textContent="Grafiği oluşturmak için gelir veya gider kaydı ekle.";return}
  let angle=-Math.PI/2;
  parts.forEach(p=>{if(p.v<=0)return;let next=angle+p.v/total*Math.PI*2;x.beginPath();x.arc(cx,cy,r,angle,next);x.arc(cx,cy,inner,next,angle,true);x.closePath();x.fillStyle=p.c;x.fill();angle=next});
- x.fillStyle="#f4f0e8";x.textAlign="center";x.font="700 12px Manrope";x.fillText(profit>=0?"NET KÂR":"NET ZARAR",cx,cy-5);x.font="800 14px Manrope";x.fillText(money(Math.abs(profit)),cx,cy+17);
+ x.fillStyle="#f4f0e8";x.textAlign="center";x.font="700 12px Manrope";x.fillText(window.BillixI18n?.translate(profit>=0?"NET KÂR":"NET ZARAR")||(profit>=0?"NET KÂR":"NET ZARAR"),cx,cy-5);x.font="800 14px Manrope";x.fillText(money(Math.abs(profit)),cx,cy+17);
  $("pieLegend").innerHTML=parts.filter(p=>p.v>0).map(p=>'<span><i class="pie-dot" style="background:'+p.c+'"></i>'+p.name+' · '+(p.v/total*100).toFixed(1).replace(".",",")+'%</span>').join("");
  $("pieNote").textContent=profit>=0?"Gelirin ne kadarının giderlere gittiği ve ne kadarının kâr olarak kaldığı gösterilir.":"Giderler gelirleri aştığı için dönem zararla kapandı.";
 }
