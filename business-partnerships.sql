@@ -1,5 +1,4 @@
--- Billix: secure shared-company partnerships.
--- Existing owner access and mandatory AAL2 policies remain in force.
+-- Billix secure business partnerships. Requires verified AAL2 for every operation.
 begin;
 
 create table if not exists public.business_partner_invites (
@@ -23,31 +22,81 @@ create index if not exists business_partner_invites_email_idx
   on public.business_partner_invites(lower(invited_email), status);
 create index if not exists business_partner_invites_user_idx
   on public.business_partner_invites(invited_user_id, status);
-
 create unique index if not exists business_partner_invites_one_live_invite
   on public.business_partner_invites(business_id, lower(invited_email))
   where status in ('pending','accepted');
 
 alter table public.business_partner_invites enable row level security;
-drop policy if exists billix_partner_invites_require_aal2 on public.business_partner_invites;
-create policy billix_partner_invites_require_aal2
-on public.business_partner_invites as restrictive for all to authenticated
-using ((auth.jwt() ->> 'aal') = 'aal2')
-with check ((auth.jwt() ->> 'aal') = 'aal2');
-revoke all on table public.business_partner_invites from anon, public;
-grant select on table public.business_partner_invites to authenticated;
+revoke all on table public.business_partner_invites from anon, public, authenticated;
+grant select on public.business_partner_invites to authenticated;
+grant insert (business_id,business_name,invited_email,invited_by,status)
+  on public.business_partner_invites to authenticated;
+grant update (status,invited_user_id,responded_at)
+  on public.business_partner_invites to authenticated;
 
 drop policy if exists billix_partner_invites_visible on public.business_partner_invites;
+drop policy if exists billix_partner_invites_insert_owner on public.business_partner_invites;
+drop policy if exists billix_partner_invites_update_authorized on public.business_partner_invites;
+drop policy if exists billix_partner_invites_require_aal2 on public.business_partner_invites;
+
+create policy billix_partner_invites_require_aal2
+on public.business_partner_invites as restrictive for all to authenticated
+using ((select auth.jwt() ->> 'aal') = 'aal2')
+with check ((select auth.jwt() ->> 'aal') = 'aal2');
+
 create policy billix_partner_invites_visible
 on public.business_partner_invites for select to authenticated
 using (
   invited_by = (select auth.uid())
   or invited_user_id = (select auth.uid())
-  or lower(invited_email) = lower(coalesce(auth.jwt() ->> 'email',''))
+  or lower(invited_email) = lower(coalesce((select auth.jwt() ->> 'email'), ''))
   or exists (
     select 1 from public.businesses b
     where b.id = business_partner_invites.business_id
       and b.user_id = (select auth.uid())
+  )
+);
+
+create policy billix_partner_invites_insert_owner
+on public.business_partner_invites for insert to authenticated
+with check (
+  invited_by = (select auth.uid())
+  and invited_user_id is null
+  and status = 'pending'
+  and exists (
+    select 1 from public.businesses b
+    where b.id = business_partner_invites.business_id
+      and b.user_id = (select auth.uid())
+      and b.name = business_partner_invites.business_name
+  )
+);
+
+create policy billix_partner_invites_update_authorized
+on public.business_partner_invites for update to authenticated
+using (
+  exists (
+    select 1 from public.businesses b
+    where b.id = business_partner_invites.business_id
+      and b.user_id = (select auth.uid())
+  )
+  or (
+    status = 'pending'
+    and lower(invited_email) = lower(coalesce((select auth.jwt() ->> 'email'), ''))
+  )
+)
+with check (
+  (
+    status = 'revoked'
+    and exists (
+      select 1 from public.businesses b
+      where b.id = business_partner_invites.business_id
+        and b.user_id = (select auth.uid())
+    )
+  )
+  or (
+    status in ('accepted','declined')
+    and invited_user_id = (select auth.uid())
+    and lower(invited_email) = lower(coalesce((select auth.jwt() ->> 'email'), ''))
   )
 );
 
@@ -116,7 +165,7 @@ create or replace function public.billix_send_partner_invite(
   p_email text
 ) returns uuid
 language plpgsql
-security definer
+security invoker
 set search_path = pg_catalog, public, auth
 as $$
 declare
@@ -126,11 +175,13 @@ declare
   v_id uuid;
 begin
   if v_uid is null then raise exception 'Oturum bulunamadı.'; end if;
-  if (auth.jwt() ->> 'aal') is distinct from 'aal2' then raise exception 'İki aşamalı doğrulama gerekli.'; end if;
+  if (select auth.jwt() ->> 'aal') is distinct from 'aal2' then
+    raise exception 'İki aşamalı doğrulama gerekli.';
+  end if;
   if v_email = '' or position('@' in v_email) < 2 then
     raise exception 'Geçerli bir e-posta adresi gir.';
   end if;
-  if v_email = lower(coalesce(auth.jwt() ->> 'email','')) then
+  if v_email = lower(coalesce((select auth.jwt() ->> 'email'),'')) then
     raise exception 'Kendi hesabına ortaklık isteği gönderemezsin.';
   end if;
   select name into v_name from public.businesses
@@ -152,15 +203,18 @@ create or replace function public.billix_respond_partner_invite(
   p_accept boolean
 ) returns void
 language plpgsql
-security definer
+security invoker
 set search_path = pg_catalog, public, auth
 as $$
 declare
   v_uid uuid := auth.uid();
-  v_email text := lower(coalesce(auth.jwt() ->> 'email',''));
+  v_email text := lower(coalesce((select auth.jwt() ->> 'email'),''));
   v_invite public.business_partner_invites%rowtype;
 begin
   if v_uid is null then raise exception 'Oturum bulunamadı.'; end if;
+  if (select auth.jwt() ->> 'aal') is distinct from 'aal2' then
+    raise exception 'İki aşamalı doğrulama gerekli.';
+  end if;
   select * into v_invite from public.business_partner_invites
     where id = p_invite_id for update;
   if not found or v_invite.status <> 'pending'
@@ -179,13 +233,16 @@ create or replace function public.billix_revoke_partner_invite(
   p_invite_id uuid
 ) returns void
 language plpgsql
-security definer
+security invoker
 set search_path = pg_catalog, public, auth
 as $$
 declare
   v_uid uuid := auth.uid();
 begin
   if v_uid is null then raise exception 'Oturum bulunamadı.'; end if;
+  if (select auth.jwt() ->> 'aal') is distinct from 'aal2' then
+    raise exception 'İki aşamalı doğrulama gerekli.';
+  end if;
   update public.business_partner_invites i
     set status = 'revoked', responded_at = now()
     where i.id = p_invite_id
