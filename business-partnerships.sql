@@ -29,6 +29,11 @@ create unique index if not exists business_partner_invites_one_live_invite
   where status in ('pending','accepted');
 
 alter table public.business_partner_invites enable row level security;
+drop policy if exists billix_partner_invites_require_aal2 on public.business_partner_invites;
+create policy billix_partner_invites_require_aal2
+on public.business_partner_invites as restrictive for all to authenticated
+using ((auth.jwt() ->> 'aal') = 'aal2')
+with check ((auth.jwt() ->> 'aal') = 'aal2');
 revoke all on table public.business_partner_invites from anon, public;
 grant select on table public.business_partner_invites to authenticated;
 
@@ -121,6 +126,7 @@ declare
   v_id uuid;
 begin
   if v_uid is null then raise exception 'Oturum bulunamadı.'; end if;
+  if (auth.jwt() ->> 'aal') is distinct from 'aal2' then raise exception 'İki aşamalı doğrulama gerekli.'; end if;
   if v_email = '' or position('@' in v_email) < 2 then
     raise exception 'Geçerli bir e-posta adresi gir.';
   end if;
