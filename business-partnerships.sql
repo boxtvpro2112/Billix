@@ -50,11 +50,6 @@ using (
   invited_by = (select auth.uid())
   or invited_user_id = (select auth.uid())
   or lower(invited_email) = lower(coalesce((select auth.jwt() ->> 'email'), ''))
-  or exists (
-    select 1 from public.businesses b
-    where b.id = business_partner_invites.business_id
-      and b.user_id = (select auth.uid())
-  )
 );
 
 create policy billix_partner_invites_insert_owner
