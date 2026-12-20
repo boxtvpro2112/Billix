@@ -26,6 +26,28 @@ create unique index if not exists business_partner_invites_one_live_invite
   on public.business_partner_invites(business_id, lower(invited_email))
   where status in ('pending','accepted');
 
+create schema if not exists private;
+revoke all on schema private from public;
+grant usage on schema private to authenticated;
+
+create or replace function private.billix_is_business_owner(p_business_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select exists (
+    select 1
+    from public.businesses b
+    where b.id = p_business_id
+      and b.user_id = (select auth.uid())
+  );
+$;
+
+revoke all on function private.billix_is_business_owner(uuid) from public, anon;
+grant execute on function private.billix_is_business_owner(uuid) to authenticated;
+
 alter table public.business_partner_invites enable row level security;
 revoke all on table public.business_partner_invites from anon, public, authenticated;
 grant select on public.business_partner_invites to authenticated;
@@ -58,22 +80,13 @@ with check (
   invited_by = (select auth.uid())
   and invited_user_id is null
   and status = 'pending'
-  and exists (
-    select 1 from public.businesses b
-    where b.id = business_partner_invites.business_id
-      and b.user_id = (select auth.uid())
-      and b.name = business_partner_invites.business_name
-  )
+  and private.billix_is_business_owner(business_id)
 );
 
 create policy billix_partner_invites_update_authorized
 on public.business_partner_invites for update to authenticated
 using (
-  exists (
-    select 1 from public.businesses b
-    where b.id = business_partner_invites.business_id
-      and b.user_id = (select auth.uid())
-  )
+  invited_by = (select auth.uid())
   or (
     status = 'pending'
     and lower(invited_email) = lower(coalesce((select auth.jwt() ->> 'email'), ''))
@@ -82,11 +95,8 @@ using (
 with check (
   (
     status = 'revoked'
-    and exists (
-      select 1 from public.businesses b
-      where b.id = business_partner_invites.business_id
-        and b.user_id = (select auth.uid())
-    )
+    and invited_by = (select auth.uid())
+    and private.billix_is_business_owner(business_id)
   )
   or (
     status in ('accepted','declined')
