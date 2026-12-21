@@ -496,35 +496,49 @@ function updateCommunity(){loadCommunity()}
 $("communitySelect").onchange=updateCommunity;
 updateCommunity();
 
+
 const themeStorageKey="billix_theme";
+const themeOrder=["default","christmas","night"];
 const themeLabels={
- tr:["❄ Christmas teması","☀ Normal tema"],en:["❄ Christmas theme","☀ Default theme"],
- de:["❄ Weihnachtsthema","☀ Standarddesign"],fr:["❄ Thème de Noël","☀ Thème normal"],
- es:["❄ Tema navideño","☀ Tema normal"],ar:["❄ سمة عيد الميلاد","☀ السمة العادية"],
- ru:["❄ Рождественская тема","☀ Обычная тема"],zh:["❄ 圣诞主题","☀ 默认主题"],
- ja:["❄ クリスマステーマ","☀ 通常テーマ"],pt:["❄ Tema de Natal","☀ Tema normal"],
- it:["❄ Tema natalizio","☀ Tema normale"],hi:["❄ क्रिसमस थीम","☀ सामान्य थीम"]
+ tr:["❄ Christmas teması","☾ Gece teması","☀ Normal tema"],
+ en:["❄ Christmas theme","☾ Night theme","☀ Default theme"],
+ de:["❄ Weihnachtsthema","☾ Nachtmodus","☀ Standarddesign"],
+ fr:["❄ Thème de Noël","☾ Mode nuit","☀ Thème normal"],
+ es:["❄ Tema navideño","☾ Tema nocturno","☀ Tema normal"],
+ ar:["❄ سمة عيد الميلاد","☾ الوضع الليلي","☀ السمة العادية"],
+ ru:["❄ Рождественская тема","☾ Ночная тема","☀ Обычная тема"],
+ zh:["❄ 圣诞主题","☾ 夜间主题","☀ 默认主题"],
+ ja:["❄ クリスマステーマ","☾ ナイトテーマ","☀ 通常テーマ"],
+ pt:["❄ Tema de Natal","☾ Tema noturno","☀ Tema normal"],
+ it:["❄ Tema natalizio","☾ Tema notte","☀ Tema normale"],
+ hi:["❄ क्रिसमस थीम","☾ नाइट थीम","☀ सामान्य थीम"]
 };
-function setChristmasTheme(enabled){
- document.body.classList.toggle("christmas-theme",enabled);
+function setBillixTheme(theme){
+ const selected=themeOrder.includes(theme)?theme:"default";
+ document.body.classList.toggle("christmas-theme",selected==="christmas");
+ document.body.classList.toggle("night-theme",selected==="night");
+ localStorage.setItem(themeStorageKey,selected);
  const button=$("themeToggle");
  if(button){
   const lang=window.BillixI18n?.getLanguage?.()||"tr";
   const labels=themeLabels[lang]||themeLabels.tr;
-  button.textContent=labels[enabled?1:0];
-  button.setAttribute("aria-label",labels[enabled?1:0].replace(/^\S+\s*/,""));
-  button.title=labels[enabled?1:0].replace(/^\S+\s*/,"");
-  button.setAttribute("aria-pressed",String(enabled));
+  const next=themeOrder[(themeOrder.indexOf(selected)+1)%themeOrder.length];
+  const label=labels[themeOrder.indexOf(next)];
+  button.textContent=label;
+  button.setAttribute("aria-label",label.replace(/^\S+\s*/,""));
+  button.title=label.replace(/^\S+\s*/,"");
+  button.setAttribute("aria-pressed",String(selected!=="default"));
+  button.dataset.theme=selected;
  }
 }
-const savedTheme=localStorage.getItem(themeStorageKey)==="christmas";
-setChristmasTheme(savedTheme);
+const savedTheme=localStorage.getItem(themeStorageKey)||"default";
+setBillixTheme(savedTheme);
 $("themeToggle")?.addEventListener("click",()=>{
- const enabled=!document.body.classList.contains("christmas-theme");
- localStorage.setItem(themeStorageKey,enabled?"christmas":"default");
- setChristmasTheme(enabled);
+ const current=localStorage.getItem(themeStorageKey)||"default";
+ setBillixTheme(themeOrder[(themeOrder.indexOf(current)+1)%themeOrder.length]);
 });
-window.addEventListener("billix-language-change",()=>setChristmasTheme(document.body.classList.contains("christmas-theme")));
+window.addEventListener("billix-language-change",()=>setBillixTheme(localStorage.getItem(themeStorageKey)||"default"));
+
 
 start();
 $("modalFields").addEventListener("change",e=>{if(e.target.name==="item_id"&&e.target.value){let item=items.find(x=>x.id===e.target.value);if(item){let d=$("modalFields").querySelector('[name="description"]'),p=$("modalFields").querySelector('[name="unit_price"]');if(d&&!d.value)d.value=item.name;if(p)p.value=item.unit_price}}});
