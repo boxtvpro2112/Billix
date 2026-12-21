@@ -523,7 +523,7 @@ function setBillixTheme(theme){
   const lang=window.BillixI18n?.getLanguage?.()||"tr";
   const labels=themeLabels[lang]||themeLabels.tr;
   const next=themeOrder[(themeOrder.indexOf(selected)+1)%themeOrder.length];
-  const label=labels[themeOrder.indexOf(next)];
+  const label=labels[themeOrder.indexOf(selected)];
   button.textContent=label;
   button.setAttribute("aria-label",label.replace(/^\S+\s*/,""));
   button.title=label.replace(/^\S+\s*/,"");
