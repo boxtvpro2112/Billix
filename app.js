@@ -513,7 +513,7 @@ function setChristmasTheme(enabled){
   const labels=themeLabels[lang]||themeLabels.tr;
   button.textContent=labels[enabled?1:0];
   button.setAttribute("aria-label",labels[enabled?1:0].replace(/^\S+\s*/,""));
-  button.title=enabled?(lang==="tr"?"Normal temaya dön":"Return to default theme"):(lang==="tr"?"Christmas temasını aç":"Enable Christmas theme");
+  button.title=labels[enabled?1:0].replace(/^\S+\s*/,"");
   button.setAttribute("aria-pressed",String(enabled));
  }
 }
