@@ -250,3 +250,25 @@ body:not(.christmas-theme):not(.night-theme) #app.app>.money-rain span{display:g
 body:not(.christmas-theme):not(.night-theme) #app.app>main{position:relative;z-index:1;background:transparent}
 body:not(.christmas-theme):not(.night-theme) #app.app>aside{z-index:4}
 body:not(.christmas-theme):not(.night-theme) #app.app>.money-rain{z-index:2;opacity:.34}
+
+/* Normal tema: para sembollerini kesin görünür kıl; hareket azaltma tercihini koru */
+@media (prefers-reduced-motion: reduce) {
+  body:not(.christmas-theme):not(.night-theme) #app.app > .money-rain {
+    display: block !important;
+    visibility: visible !important;
+    opacity: .72 !important;
+    z-index: 2 !important;
+  }
+  body:not(.christmas-theme):not(.night-theme) #app.app > .money-rain span {
+    display: grid !important;
+    position: absolute !important;
+    top: 18vh !important;
+    opacity: .72 !important;
+    animation: none !important;
+    color: #ffe27a !important;
+    background: linear-gradient(135deg, #5c4815, #211a08) !important;
+    border: 1px solid #f5c542 !important;
+    box-shadow: 0 0 15px #f5c54266 !important;
+    text-shadow: 0 0 12px #f5c542 !important;
+  }
+}
