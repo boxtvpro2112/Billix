@@ -247,5 +247,6 @@ body.night-theme #app.app .modal,body.night-theme #app.app .toast{background:#11
 body:not(.christmas-theme):not(.night-theme) #app.app{position:relative;isolation:isolate}
 body:not(.christmas-theme):not(.night-theme) #app.app>.money-rain{position:fixed;inset:0;z-index:2;display:block;opacity:.48;pointer-events:none}
 body:not(.christmas-theme):not(.night-theme) #app.app>.money-rain span{display:grid;animation-name:billix-money-fall;color:#ffe27a;background:linear-gradient(135deg,#5c4815aa,#211a08aa);border:1px solid #f5c542;box-shadow:0 0 15px #f5c54233;text-shadow:0 0 12px #f5c542}
-body:not(.christmas-theme):not(.night-theme) #app.app>main{position:relative;z-index:3;background:transparent}
+body:not(.christmas-theme):not(.night-theme) #app.app>main{position:relative;z-index:1;background:transparent}
 body:not(.christmas-theme):not(.night-theme) #app.app>aside{z-index:4}
+body:not(.christmas-theme):not(.night-theme) #app.app>.money-rain{z-index:2;opacity:.34}
