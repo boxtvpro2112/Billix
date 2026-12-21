@@ -158,8 +158,8 @@ body.christmas-theme .secondary,body.christmas-theme .header-actions .secondary{
 body.christmas-theme .global-language{background:rgba(240,250,255,.94);border-color:#a8d4e5}
 body.christmas-theme .global-language select{background:transparent;color:#17394c;border-color:#b6dce9}
 body.christmas-theme .brand{position:relative}
-body.christmas-theme #app .brand::before{content:"";position:absolute;z-index:2;left:19px;top:-7px;width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-bottom:27px solid #d94855;transform:rotate(12deg);filter:drop-shadow(0 2px 2px #24566a55);pointer-events:none}
-body.christmas-theme #app .brand::after{content:"";position:absolute;z-index:3;left:30px;top:-10px;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #537b8a;pointer-events:none}
+body.christmas-theme #app aside .brand::before{content:"";position:absolute;z-index:3;left:5px;top:-13px;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:19px solid #d94855;transform:rotate(-24deg);filter:drop-shadow(0 2px 2px #24566a55);pointer-events:none}
+body.christmas-theme #app aside .brand::after{content:"";position:absolute;z-index:4;left:2px;top:2px;width:17px;height:5px;border-radius:5px;background:#fff;box-shadow:0 1px 3px #537b8a;transform:rotate(-24deg);pointer-events:none}
 body.christmas-theme #app .brand-logo{box-shadow:0 0 0 2px rgba(255,255,255,.65),0 4px 12px #4b91ad33}
 body.christmas-theme .modal{background:#effaff;border-color:#b6dce9;color:#17394c}
 body.christmas-theme .modal-head button{background:#d9f1fa;color:#28627d}
