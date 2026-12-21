@@ -18,15 +18,19 @@ create table if not exists public.scheduled_transactions (
 create index if not exists scheduled_transactions_due_idx on public.scheduled_transactions (scheduled_at) where status = 'pending';
 alter table public.scheduled_transactions enable row level security;
 grant select, insert, update, delete on public.scheduled_transactions to authenticated;
+drop policy if exists scheduled_transactions_select on public.scheduled_transactions;
 create policy scheduled_transactions_select on public.scheduled_transactions for select to authenticated using ((select auth.jwt() ->> 'aal') = 'aal2' and (private.billix_is_business_owner(business_id) or exists (select 1 from public.business_partner_invites i where i.business_id = scheduled_transactions.business_id and i.invited_user_id = (select auth.uid()) and i.status = 'accepted')));
+drop policy if exists scheduled_transactions_insert on public.scheduled_transactions;
 create policy scheduled_transactions_insert on public.scheduled_transactions for insert to authenticated with check ((select auth.jwt() ->> 'aal') = 'aal2' and created_by = (select auth.uid()) and (private.billix_is_business_owner(business_id) or exists (select 1 from public.business_partner_invites i where i.business_id = scheduled_transactions.business_id and i.invited_user_id = (select auth.uid()) and i.status = 'accepted')));
+drop policy if exists scheduled_transactions_update on public.scheduled_transactions;
 create policy scheduled_transactions_update on public.scheduled_transactions for update to authenticated using ((select auth.jwt() ->> 'aal') = 'aal2' and (private.billix_is_business_owner(business_id) or exists (select 1 from public.business_partner_invites i where i.business_id = scheduled_transactions.business_id and i.invited_user_id = (select auth.uid()) and i.status = 'accepted'))) with check ((select auth.jwt() ->> 'aal') = 'aal2' and (private.billix_is_business_owner(business_id) or exists (select 1 from public.business_partner_invites i where i.business_id = scheduled_transactions.business_id and i.invited_user_id = (select auth.uid()) and i.status = 'accepted')));
+drop policy if exists scheduled_transactions_delete on public.scheduled_transactions;
 create policy scheduled_transactions_delete on public.scheduled_transactions for delete to authenticated using ((select auth.jwt() ->> 'aal') = 'aal2' and (private.billix_is_business_owner(business_id) or exists (select 1 from public.business_partner_invites i where i.business_id = scheduled_transactions.business_id and i.invited_user_id = (select auth.uid()) and i.status = 'accepted')));
 create or replace function private.process_due_billix_scheduled_transactions() returns integer language plpgsql security definer set search_path = '' as $$
 declare v_row public.scheduled_transactions%rowtype; v_transaction_id uuid; v_count integer := 0;
 begin
   for v_row in select * from public.scheduled_transactions where status = 'pending' and scheduled_at <= now() order by scheduled_at for update skip locked loop
-    insert into public.transactions (business_id,item_id,kind,description,quantity,unit_price,total_amount,transaction_date,note)
+    insert into public.transactions (business_id,item_id,kind,description,quantity,unit_price,transaction_date,note)
     values (v_row.business_id,null,v_row.kind,v_row.description,1,v_row.amount,(v_row.scheduled_at at time zone v_row.timezone_name)::date,v_row.note)
     returning id into v_transaction_id;
     update public.scheduled_transactions set status='completed',transaction_id=v_transaction_id,completed_at=now() where id=v_row.id;
