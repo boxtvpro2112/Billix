@@ -243,81 +243,45 @@ body.night-theme #app.app .secondary,body.night-theme #app.app .header-actions .
 body.night-theme #app.app .money-rain span{color:#f5c542!important}
 body.night-theme #app.app .modal,body.night-theme #app.app .toast{background:#111!important;color:#f5f5f5!important;border-color:#393939!important}
 
-/* Normal tema: para yağmurunu panel arka planında görünür tut */
-body:not(.christmas-theme):not(.night-theme) #app.app{position:relative;isolation:isolate}
-body:not(.christmas-theme):not(.night-theme) #app.app>.money-rain{position:fixed;inset:0;z-index:2;display:block;opacity:.48;pointer-events:none}
-body:not(.christmas-theme):not(.night-theme) #app.app>.money-rain span{display:grid;animation-name:billix-money-fall;color:#ffe27a;background:linear-gradient(135deg,#5c4815aa,#211a08aa);border:1px solid #f5c542;box-shadow:0 0 15px #f5c54233;text-shadow:0 0 12px #f5c542}
-body:not(.christmas-theme):not(.night-theme) #app.app>main{position:relative;z-index:1;background:transparent}
-body:not(.christmas-theme):not(.night-theme) #app.app>aside{z-index:4}
-body:not(.christmas-theme):not(.night-theme) #app.app>.money-rain{z-index:9999!important;opacity:.72!important;visibility:visible!important;display:block!important}
-body:not(.christmas-theme):not(.night-theme) #app.app>.money-rain span{opacity:1;visibility:visible}
+/* Tema efektleri: tek katman düzeni, orijinal animasyon zamanlamaları korunur */
+#app.app{position:relative;isolation:isolate;background:#050505;overflow:visible}
+#app.app>.money-rain{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  display:block;
+  visibility:visible;
+  opacity:.48;
+  pointer-events:none;
+}
+#app.app>main{position:relative;z-index:1;background:transparent}
+#app.app>aside{z-index:4}
 
-/* Normal tema: para sembollerini kesin görünür kıl; hareket azaltma tercihini koru */
-@media (prefers-reduced-motion: reduce) {
-  body:not(.christmas-theme):not(.night-theme) #app.app > .money-rain {
-    display: block !important;
-    visibility: visible !important;
-    opacity: .72 !important;
-    z-index: 2 !important;
-  }
-  body:not(.christmas-theme):not(.night-theme) #app.app > .money-rain span {
-    display: grid !important;
-    position: absolute !important;
-    top: 18vh !important;
-    opacity: .72 !important;
-    animation: none !important;
-    color: #ffe27a !important;
-    background: linear-gradient(135deg, #5c4815, #211a08) !important;
-    border: 1px solid #f5c542 !important;
-    box-shadow: 0 0 15px #f5c54266 !important;
-    text-shadow: 0 0 12px #f5c542 !important;
-  }
+/* Christmas: para sembollerini gizle, aynı düşüş ritmiyle kar tanesi göster */
+body.christmas-theme #app.app>.money-rain{opacity:.9}
+body.christmas-theme #app.app>.money-rain span{
+  width:34px;
+  height:34px;
+  border:0;
+  border-radius:50%;
+  background:transparent;
+  box-shadow:none;
+  color:transparent;
+  font-size:0;
+  text-shadow:none;
+  animation-name:billix-snow-fall;
+}
+body.christmas-theme #app.app>.money-rain span::before{
+  content:"❄";
+  display:block;
+  color:#fff;
+  font:700 25px/1 Manrope;
+  text-shadow:0 2px 8px #6daec9,0 0 14px #fff;
 }
 
-/* 2026-12-21: Tema bazli efektleri kesin olarak birbirinden ayir */
-body.christmas-theme #app.app > .money-rain{
-  z-index:2!important;
-  display:block!important;
-  visibility:visible!important;
-  opacity:.9!important;
+/* Normal ve gece temalarında mevcut altın para animasyonu korunur */
+body:not(.christmas-theme) #app.app>.money-rain span{
+  color:#ffe27a;
+  text-shadow:0 0 12px #f5c542;
 }
-body.christmas-theme #app.app > .money-rain span{
-  position:absolute!important;
-  top:-12vh!important;
-  width:34px!important;
-  height:34px!important;
-  display:grid!important;
-  place-items:center!important;
-  border:0!important;
-  border-radius:50%!important;
-  background:transparent!important;
-  box-shadow:none!important;
-  color:transparent!important;
-  font-size:0!important;
-  text-shadow:none!important;
-  animation:billix-snow-fall 22s linear infinite!important;
-}
-body.christmas-theme #app.app > .money-rain span::before{
-  content:"❄"!important;
-  display:block!important;
-  color:#fff!important;
-  font:700 25px/1 Manrope!important;
-  text-shadow:0 2px 8px #6daec9,0 0 14px #fff!important;
-}
-body:not(.christmas-theme):not(.night-theme) #app.app > .money-rain{
-  z-index:2!important;
-  display:block!important;
-  visibility:visible!important;
-  opacity:.48!important;
-}
-body:not(.christmas-theme):not(.night-theme) #app.app > .money-rain span{
-  display:grid!important;
-  visibility:visible!important;
-  color:#ffe27a!important;
-  font-size:20px!important;
-  background:linear-gradient(135deg,#5c4815aa,#211a08aa)!important;
-  border:1px solid #f5c542!important;
-  box-shadow:0 0 15px #f5c54233!important;
-  text-shadow:0 0 12px #f5c542!important;
-  animation:billix-money-fall 22s linear infinite!important;
-}
+body.night-theme #app.app>.money-rain{opacity:.48}
