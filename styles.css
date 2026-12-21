@@ -285,3 +285,49 @@ body:not(.christmas-theme) #app.app>.money-rain span{
   text-shadow:0 0 12px #f5c542;
 }
 body.night-theme #app.app>.money-rain{opacity:.48}
+
+
+/* Gece kışı: koyu gece, buz mavisi vurgular ve kar yağışı */
+body.night-theme #app .money-rain{opacity:.88}
+body.night-theme #app .money-rain span{
+  width:34px;height:34px;border:0;border-radius:50%;
+  background:transparent!important;box-shadow:none;
+  color:transparent!important;text-shadow:none;font-size:0;
+  animation-name:billix-snow-fall;
+}
+body.night-theme #app .money-rain span::before{
+  content:"❄";display:block;color:#b9e8ff;
+  font:700 25px/1 Manrope;
+  text-shadow:0 0 8px #54bfff,0 0 17px #168bd8;
+}
+body.night-theme #app .nav.active,
+body.night-theme #app .nav:hover{color:#8ed8ff!important;background:#10283a!important;border-color:#245577!important}
+body.night-theme #app .nav,
+body.night-theme #app .side-bottom button{color:#8fcff0!important}
+body.night-theme #app .side-label,
+body.night-theme #app .side-bottom small,
+body.night-theme #app .metrics article span,
+body.night-theme #app .metrics small,
+body.night-theme #app .panel>p,
+body.night-theme #app .welcome p,
+body.night-theme #app .section-head p{color:#83a9bf!important}
+body.night-theme #app header small,
+body.night-theme #app .modal small,
+body.night-theme #app .quick button,
+body.night-theme #app .legend,
+body.night-theme #app .business-row button,
+body.night-theme #app .menu,
+body.night-theme #app .header-actions .secondary,
+body.night-theme #app .theme-toggle{color:#8ed8ff!important}
+body.night-theme #app .business-row button,
+body.night-theme #app .menu,
+body.night-theme #app .header-actions .secondary,
+body.night-theme #app .theme-toggle{background:#102131!important;border-color:#245577!important}
+body.night-theme #app .primary{background:linear-gradient(120deg,#8ed8ff,#247eae)!important;color:#061522!important}
+body.night-theme #app th{background:#102131!important;color:#8ed8ff!important}
+body.night-theme #app .notice{background:#0d1d2a!important;border-color:#245577!important;color:#a8dfff!important}
+body.night-theme #app .welcome-benefits b,
+body.night-theme #app .community-mark{color:#8ed8ff!important}
+body.night-theme #app .community-mark{background:#10283a!important}
+body.night-theme #app .toast{border-color:#245577!important}
+@media(prefers-reduced-motion:reduce){body.night-theme #app .money-rain span{animation:none;top:14%;opacity:.18}}
