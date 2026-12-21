@@ -495,5 +495,36 @@ function loadCommunity(){
 function updateCommunity(){loadCommunity()}
 $("communitySelect").onchange=updateCommunity;
 updateCommunity();
+
+const themeStorageKey="billix_theme";
+const themeLabels={
+ tr:["❄ Christmas teması","☀ Normal tema"],en:["❄ Christmas theme","☀ Default theme"],
+ de:["❄ Weihnachtsthema","☀ Standarddesign"],fr:["❄ Thème de Noël","☀ Thème normal"],
+ es:["❄ Tema navideño","☀ Tema normal"],ar:["❄ سمة عيد الميلاد","☀ السمة العادية"],
+ ru:["❄ Рождественская тема","☀ Обычная тема"],zh:["❄ 圣诞主题","☀ 默认主题"],
+ ja:["❄ クリスマステーマ","☀ 通常テーマ"],pt:["❄ Tema de Natal","☀ Tema normal"],
+ it:["❄ Tema natalizio","☀ Tema normale"],hi:["❄ क्रिसमस थीम","☀ सामान्य थीम"]
+};
+function setChristmasTheme(enabled){
+ document.body.classList.toggle("christmas-theme",enabled);
+ const button=$("themeToggle");
+ if(button){
+  const lang=window.BillixI18n?.getLanguage?.()||"tr";
+  const labels=themeLabels[lang]||themeLabels.tr;
+  button.textContent=labels[enabled?1:0];
+  button.setAttribute("aria-label",labels[enabled?1:0].replace(/^\S+\s*/,""));
+  button.title=enabled?(lang==="tr"?"Normal temaya dön":"Return to default theme"):(lang==="tr"?"Christmas temasını aç":"Enable Christmas theme");
+  button.setAttribute("aria-pressed",String(enabled));
+ }
+}
+const savedTheme=localStorage.getItem(themeStorageKey)==="christmas";
+setChristmasTheme(savedTheme);
+$("themeToggle")?.addEventListener("click",()=>{
+ const enabled=!document.body.classList.contains("christmas-theme");
+ localStorage.setItem(themeStorageKey,enabled?"christmas":"default");
+ setChristmasTheme(enabled);
+});
+window.addEventListener("billix-language-change",()=>setChristmasTheme(document.body.classList.contains("christmas-theme")));
+
 start();
 $("modalFields").addEventListener("change",e=>{if(e.target.name==="item_id"&&e.target.value){let item=items.find(x=>x.id===e.target.value);if(item){let d=$("modalFields").querySelector('[name="description"]'),p=$("modalFields").querySelector('[name="unit_price"]');if(d&&!d.value)d.value=item.name;if(p)p.value=item.unit_price}}});
