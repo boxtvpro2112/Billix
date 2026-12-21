@@ -169,3 +169,40 @@ body.christmas-theme #app .toast{background:#effaff;border-color:#b6dce9;color:#
 @media(max-width:780px){body.christmas-theme aside{border-right:1px solid #a8d4e5}}
 @media(max-width:520px){.theme-toggle{padding:8px 9px;font-size:10px}.header-actions{flex-wrap:wrap}.header-actions .secondary{font-size:10px}}
 @media(prefers-reduced-motion:reduce){body.christmas-theme #app .money-rain span{animation:none;top:14%;opacity:.18}}
+
+
+/* Optional Billix Night theme — dashboard only */
+body.night-theme #app{--bg:#050505;--panel:#101010;--panel2:#171717;--line:#292929;--text:#f5f5f5;--muted:#929292;--purple:#f5c542;--green:#55d6a0;--red:#ff7187;background:#050505;color:#f5f5f5}
+body.night-theme #app aside{background:#090909;border-right:1px solid #292929;box-shadow:8px 0 28px #0008}
+body.night-theme #app aside .brand span{color:#f5f5f5}
+body.night-theme #app .side-label,body.night-theme #app .side-bottom small{color:#929292}
+body.night-theme #app .business-row select,body.night-theme #app input,body.night-theme #app select,body.night-theme #app textarea{background:#151515;border-color:#343434;color:#f5f5f5}
+body.night-theme #app .business-row button,body.night-theme #app .menu{background:#28210e;color:#ffe27a;border:1px solid #514014}
+body.night-theme #app .nav,body.night-theme #app .side-bottom button{color:#aaa;background:transparent;border:1px solid transparent;box-shadow:none}
+body.night-theme #app .nav.active,body.night-theme #app .nav:hover{color:#ffe27a;background:#28210e;border-color:#514014}
+body.night-theme #app .side-bottom{border-color:#292929}
+body.night-theme #app .side-bottom p{color:#d8bd68}
+body.night-theme #app header{border-color:#292929}
+body.night-theme #app header small,body.night-theme #app .modal small{color:#f5c542}
+body.night-theme #app .metrics article,body.night-theme #app .panel,body.night-theme #app .item-card{background:linear-gradient(145deg,#151515,#0d0d0d);border-color:#292929;box-shadow:0 8px 24px #0005}
+body.night-theme #app .metrics article span{color:#aaa}
+body.night-theme #app .metrics small{color:#929292}
+body.night-theme #app .panel h3,body.night-theme #app .item-card h3,body.night-theme #app .recent-row b{color:#f5f5f5}
+body.night-theme #app .recent-row{border-color:#292929}
+body.night-theme #app .quick button{color:#f5c542;border-color:#40371d}
+body.night-theme #app .notice{background:#171717;border-color:#40371d;color:#e8d69a}
+body.night-theme #app th{background:#171717;color:#d8bd68}
+body.night-theme #app td{border-color:#292929}
+body.night-theme #app .community-intro,body.night-theme #app .community-post{background:#111;border-color:#292929}
+body.night-theme #app .community-mark{background:#28210e;color:#f5c542}
+body.night-theme #app .community-intro h3,body.night-theme #app .community-post h4,body.night-theme #app .community-empty h3{color:#f5f5f5}
+body.night-theme #app .primary{background:linear-gradient(120deg,#ffe27a,#d99b00);color:#17130a;box-shadow:0 5px 14px #d99b0033}
+body.night-theme #app .secondary,body.night-theme #app .header-actions .secondary{background:#171717;border:1px solid #393939;color:#f5d66b}
+body.night-theme #app .global-language{background:#111;border-color:#393939}
+body.night-theme #app .global-language select{background:transparent;color:#f5f5f5;border-color:#393939}
+body.night-theme #app .modal{background:#111;border-color:#393939;color:#f5f5f5}
+body.night-theme #app .modal-head button{background:#222;color:#f5d66b}
+body.night-theme #app .welcome-benefits>div{background:#171717;border-color:#393939}
+body.night-theme #app .welcome-benefits b{color:#f5c542}
+body.night-theme #app .toast{background:#171717;border-color:#393939;color:#f5f5f5}
+body.night-theme #app .money-rain span{color:#f5c542;text-shadow:0 0 12px #f5c54255}
