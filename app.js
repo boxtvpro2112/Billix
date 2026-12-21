@@ -500,18 +500,18 @@ updateCommunity();
 const themeStorageKey="billix_theme";
 const themeOrder=["default","christmas","night"];
 const themeLabels={
- tr:["❄ Christmas teması","☾ Gece teması","☀ Normal tema"],
- en:["❄ Christmas theme","☾ Night theme","☀ Default theme"],
- de:["❄ Weihnachtsthema","☾ Nachtmodus","☀ Standarddesign"],
- fr:["❄ Thème de Noël","☾ Mode nuit","☀ Thème normal"],
- es:["❄ Tema navideño","☾ Tema nocturno","☀ Tema normal"],
- ar:["❄ سمة عيد الميلاد","☾ الوضع الليلي","☀ السمة العادية"],
- ru:["❄ Рождественская тема","☾ Ночная тема","☀ Обычная тема"],
- zh:["❄ 圣诞主题","☾ 夜间主题","☀ 默认主题"],
- ja:["❄ クリスマステーマ","☾ ナイトテーマ","☀ 通常テーマ"],
- pt:["❄ Tema de Natal","☾ Tema noturno","☀ Tema normal"],
- it:["❄ Tema natalizio","☾ Tema notte","☀ Tema normale"],
- hi:["❄ क्रिसमस थीम","☾ नाइट थीम","☀ सामान्य थीम"]
+ tr:["☀ Normal tema","❄ Christmas teması","❄ Gece kışı teması"],
+ en:["☀ Default theme","❄ Christmas theme","❄ Winter night theme"],
+ de:["☀ Standarddesign","❄ Weihnachtsthema","❄ Winternacht"],
+ fr:["☀ Thème normal","❄ Thème de Noël","❄ Nuit d’hiver"],
+ es:["☀ Tema normal","❄ Tema navideño","❄ Noche de invierno"],
+ ar:["☀ السمة العادية","❄ سمة عيد الميلاد","❄ ليلة شتوية"],
+ ru:["☀ Обычная тема","❄ Рождественская тема","❄ Зимняя ночь"],
+ zh:["☀ 默认主题","❄ 圣诞主题","❄ 冬夜主题"],
+ ja:["☀ 通常テーマ","❄ クリスマステーマ","❄ 冬の夜テーマ"],
+ pt:["☀ Tema normal","❄ Tema de Natal","❄ Noite de inverno"],
+ it:["☀ Tema normale","❄ Tema natalizio","❄ Notte d’inverno"],
+ hi:["☀ सामान्य थीम","❄ क्रिसमस थीम","❄ सर्द रात थीम"]
 };
 function setBillixTheme(theme){
  const selected=themeOrder.includes(theme)?theme:"default";
