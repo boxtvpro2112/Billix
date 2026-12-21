@@ -333,27 +333,41 @@ body.night-theme #app .toast{border-color:#245577!important}
 @media(prefers-reduced-motion:reduce){body.night-theme #app .money-rain span{animation:none;top:14%;opacity:.18}}
 
 
-/* Winter logo treatment: snow on the original mark + Santa hat.
-   Shared by Christmas and Night Winter themes; default theme is untouched. */
+/* Winter logo: discreet micro-snow and a small, curved Santa hat.
+   Only the two winter themes are affected; the original logo stays intact. */
 body.christmas-theme .brand,
 body.night-theme .brand{position:relative}
 body.christmas-theme .brand::before,
 body.night-theme .brand::before{
-  content:"";position:absolute;z-index:5;left:22px;top:-10px;width:24px;height:23px;
+  content:"";position:absolute;z-index:7;
+  left:29px;top:-6px;width:16px;height:15px;
   background:
-    radial-gradient(circle at 87% 12%,#fff 0 3px,transparent 3.8px),
-    linear-gradient(to bottom,#e63d4d 0 73%,#fff 74% 100%);
-  clip-path:polygon(7% 100%,72% 3%,100% 100%);
-  transform:rotate(17deg);filter:drop-shadow(0 2px 2px #0008);
+    radial-gradient(circle at 87% 14%,#fff 0 2px,transparent 2.6px),
+    linear-gradient(160deg,#ed5360 0 68%,#fff 70% 100%);
+  border-radius:90% 12% 45% 18%;
+  clip-path:polygon(4% 100%,17% 55%,35% 35%,53% 18%,76% 4%,91% 0,88% 28%,76% 52%,100% 78%,96% 100%);
+  transform:rotate(10deg);
+  filter:drop-shadow(0 1px 2px #0008);
   pointer-events:none
 }
 body.christmas-theme .brand::after,
 body.night-theme .brand::after{
-  content:"❄  ❄\A   ❄";white-space:pre;position:absolute;z-index:6;
-  left:0;top:0;width:42px;height:42px;overflow:hidden;
-  color:#fff;font:700 12px/15px Manrope,sans-serif;
-  text-shadow:0 1px 3px #397e9b,0 0 5px #fff;
-  pointer-events:none
+  content:"";position:absolute;z-index:6;left:2px;top:2px;
+  width:38px;height:38px;pointer-events:none;
+  background:
+    radial-gradient(circle at 16% 18%,#fff 0 1.4px,transparent 1.9px),
+    radial-gradient(circle at 62% 12%,#fff 0 1.2px,transparent 1.8px),
+    radial-gradient(circle at 83% 48%,#fff 0 1.5px,transparent 2px),
+    radial-gradient(circle at 28% 69%,#fff 0 1.2px,transparent 1.8px),
+    radial-gradient(circle at 67% 83%,#fff 0 1.3px,transparent 1.9px);
+  filter:drop-shadow(0 0 2px #fff)
 }
-body.christmas-theme .brand::before{filter:drop-shadow(0 2px 2px #5799b555)}
-body.night-theme .brand::before{filter:drop-shadow(0 2px 3px #000)}
+body.christmas-theme #app aside .brand::before,
+body.night-theme #app aside .brand::before{left:29px!important;top:-6px!important;width:16px!important;height:15px!important;border:0!important}
+body.christmas-theme #app aside .brand::after,
+body.night-theme #app aside .brand::after{left:2px!important;top:2px!important;width:38px!important;height:38px!important;background:
+  radial-gradient(circle at 16% 18%,#fff 0 1.4px,transparent 1.9px),
+  radial-gradient(circle at 62% 12%,#fff 0 1.2px,transparent 1.8px),
+  radial-gradient(circle at 83% 48%,#fff 0 1.5px,transparent 2px),
+  radial-gradient(circle at 28% 69%,#fff 0 1.2px,transparent 1.8px),
+  radial-gradient(circle at 67% 83%,#fff 0 1.3px,transparent 1.9px)!important}
