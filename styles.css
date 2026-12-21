@@ -333,8 +333,7 @@ body.night-theme #app .toast{border-color:#245577!important}
 @media(prefers-reduced-motion:reduce){body.night-theme #app .money-rain span{animation:none;top:14%;opacity:.18}}
 
 
-/* Winter logo: discreet micro-snow and a small, curved Santa hat.
-   Only the two winter themes are affected; the original logo stays intact. */
+/* Winter logo: Santa hat only. Snowflakes removed from both winter themes. */
 body.christmas-theme .brand,
 body.night-theme .brand{position:relative}
 body.christmas-theme .brand::before,
@@ -350,24 +349,13 @@ body.night-theme .brand::before{
   filter:drop-shadow(0 1px 2px #0008);
   pointer-events:none
 }
+/* Disable any earlier snowflake pseudo-elements, including legacy sidebar rules. */
 body.christmas-theme .brand::after,
-body.night-theme .brand::after{
-  content:"";position:absolute;z-index:6;left:2px;top:2px;
-  width:38px;height:38px;pointer-events:none;
-  background:
-    radial-gradient(circle at 16% 18%,#fff 0 1.4px,transparent 1.9px),
-    radial-gradient(circle at 62% 12%,#fff 0 1.2px,transparent 1.8px),
-    radial-gradient(circle at 83% 48%,#fff 0 1.5px,transparent 2px),
-    radial-gradient(circle at 28% 69%,#fff 0 1.2px,transparent 1.8px),
-    radial-gradient(circle at 67% 83%,#fff 0 1.3px,transparent 1.9px);
-  filter:drop-shadow(0 0 2px #fff)
-}
+body.night-theme .brand::after{content:none!important;display:none!important}
 body.christmas-theme #app aside .brand::before,
-body.night-theme #app aside .brand::before{left:29px!important;top:-6px!important;width:16px!important;height:15px!important;border:0!important}
+body.night-theme #app aside .brand::before{
+  left:29px!important;top:-6px!important;width:16px!important;height:15px!important;
+  border:0!important
+}
 body.christmas-theme #app aside .brand::after,
-body.night-theme #app aside .brand::after{left:2px!important;top:2px!important;width:38px!important;height:38px!important;background:
-  radial-gradient(circle at 16% 18%,#fff 0 1.4px,transparent 1.9px),
-  radial-gradient(circle at 62% 12%,#fff 0 1.2px,transparent 1.8px),
-  radial-gradient(circle at 83% 48%,#fff 0 1.5px,transparent 2px),
-  radial-gradient(circle at 28% 69%,#fff 0 1.2px,transparent 1.8px),
-  radial-gradient(circle at 67% 83%,#fff 0 1.3px,transparent 1.9px)!important}
+body.night-theme #app aside .brand::after{content:none!important;display:none!important}
