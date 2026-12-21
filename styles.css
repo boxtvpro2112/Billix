@@ -331,3 +331,29 @@ body.night-theme #app .community-mark{color:#8ed8ff!important}
 body.night-theme #app .community-mark{background:#10283a!important}
 body.night-theme #app .toast{border-color:#245577!important}
 @media(prefers-reduced-motion:reduce){body.night-theme #app .money-rain span{animation:none;top:14%;opacity:.18}}
+
+
+/* Winter logo treatment: snow on the original mark + Santa hat.
+   Shared by Christmas and Night Winter themes; default theme is untouched. */
+body.christmas-theme .brand,
+body.night-theme .brand{position:relative}
+body.christmas-theme .brand::before,
+body.night-theme .brand::before{
+  content:"";position:absolute;z-index:5;left:22px;top:-10px;width:24px;height:23px;
+  background:
+    radial-gradient(circle at 87% 12%,#fff 0 3px,transparent 3.8px),
+    linear-gradient(to bottom,#e63d4d 0 73%,#fff 74% 100%);
+  clip-path:polygon(7% 100%,72% 3%,100% 100%);
+  transform:rotate(17deg);filter:drop-shadow(0 2px 2px #0008);
+  pointer-events:none
+}
+body.christmas-theme .brand::after,
+body.night-theme .brand::after{
+  content:"❄  ❄\A   ❄";white-space:pre;position:absolute;z-index:6;
+  left:0;top:0;width:42px;height:42px;overflow:hidden;
+  color:#fff;font:700 12px/15px Manrope,sans-serif;
+  text-shadow:0 1px 3px #397e9b,0 0 5px #fff;
+  pointer-events:none
+}
+body.christmas-theme .brand::before{filter:drop-shadow(0 2px 2px #5799b555)}
+body.night-theme .brand::before{filter:drop-shadow(0 2px 3px #000)}
