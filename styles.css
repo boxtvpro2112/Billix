@@ -273,3 +273,51 @@ body:not(.christmas-theme):not(.night-theme) #app.app>.money-rain span{opacity:1
     text-shadow: 0 0 12px #f5c542 !important;
   }
 }
+
+/* 2026-12-21: Tema bazli efektleri kesin olarak birbirinden ayir */
+body.christmas-theme #app.app > .money-rain{
+  z-index:2!important;
+  display:block!important;
+  visibility:visible!important;
+  opacity:.9!important;
+}
+body.christmas-theme #app.app > .money-rain span{
+  position:absolute!important;
+  top:-12vh!important;
+  width:34px!important;
+  height:34px!important;
+  display:grid!important;
+  place-items:center!important;
+  border:0!important;
+  border-radius:50%!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:transparent!important;
+  font-size:0!important;
+  text-shadow:none!important;
+  animation:billix-snow-fall 22s linear infinite!important;
+}
+body.christmas-theme #app.app > .money-rain span::before{
+  content:"❄"!important;
+  display:block!important;
+  color:#fff!important;
+  font:700 25px/1 Manrope!important;
+  text-shadow:0 2px 8px #6daec9,0 0 14px #fff!important;
+}
+body:not(.christmas-theme):not(.night-theme) #app.app > .money-rain{
+  z-index:2!important;
+  display:block!important;
+  visibility:visible!important;
+  opacity:.48!important;
+}
+body:not(.christmas-theme):not(.night-theme) #app.app > .money-rain span{
+  display:grid!important;
+  visibility:visible!important;
+  color:#ffe27a!important;
+  font-size:20px!important;
+  background:linear-gradient(135deg,#5c4815aa,#211a08aa)!important;
+  border:1px solid #f5c542!important;
+  box-shadow:0 0 15px #f5c54233!important;
+  text-shadow:0 0 12px #f5c542!important;
+  animation:billix-money-fall 22s linear infinite!important;
+}
