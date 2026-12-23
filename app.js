@@ -138,6 +138,7 @@ $("resetForm").onsubmit=async e=>{
   await db.auth.signOut();
   $("resetForm").classList.add("hide");
   $("authForm").classList.remove("hide");
+  $("googleSignIn").classList.remove("hide");
   $("switchAuth").classList.remove("hide");
   $("switchInfo").classList.remove("hide");
   $("forgotPassword").classList.remove("hide");
