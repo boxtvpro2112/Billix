@@ -111,6 +111,7 @@ function showRecoveryScreen(){
  $("switchInfo").classList.add("hide");
  $("forgotPassword").classList.add("hide");
  $("resetForm").classList.remove("hide");
+ $("googleSignIn").classList.add("hide");
 }
 $("forgotPassword").onclick=async()=>{
  const email=$("email").value.trim();
@@ -161,6 +162,25 @@ $("authForm").onsubmit=async e=>{
   if(mode==="signup"&&!r.data.session){say("Kayıt başarılı. E-postanı doğrula, ardından giriş yap.");return}
   user=r.data.user;if(user?.user_metadata?.billix_welcome_pending){showWelcome();return}if(!(await enforceMfa()))return;await trackLoginAlert();await loadBusinesses();
  }catch(e){fail(e)}finally{$("authSubmit").disabled=false;resetCaptcha()}
+};
+
+
+$("googleSignIn").onclick=async()=>{
+ const button=$("googleSignIn");
+ if(!db){say("Billix bağlantısı hazır değil. Sayfayı yenileyip tekrar dene.");return}
+ button.disabled=true;
+ button.classList.add("is-loading");
+ try{
+  const result=await db.auth.signInWithOAuth({
+   provider:"google",
+   options:{redirectTo:window.location.origin}
+  });
+  if(result.error)throw result.error;
+ }catch(error){
+  fail(error);
+  button.disabled=false;
+  button.classList.remove("is-loading");
+ }
 };
 
 
