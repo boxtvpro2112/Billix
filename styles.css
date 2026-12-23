@@ -368,3 +368,22 @@ body.night-theme #app aside .brand::after{content:none!important;display:none!im
 .oauth-button:hover{background:#f3f3f3;border-color:#aaa;transform:translateY(-1px)}
 .oauth-button:disabled{opacity:.65;cursor:wait;transform:none}
 .google-mark{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font:800 18px Arial,sans-serif;color:#4285f4;background:#fff}
+
+/* Google sign-in: Billix black and gold theme */
+.auth-divider{color:#a8955d}
+.auth-divider::before,.auth-divider::after{background:linear-gradient(90deg,transparent,#665018,transparent)}
+.oauth-button{
+  border:1px solid #725817;
+  background:linear-gradient(135deg,#19160d,#0b0b0b);
+  color:#ffe27a;
+  box-shadow:inset 0 1px 0 #ffffff0a,0 5px 18px #0005;
+}
+.oauth-button:hover{
+  background:linear-gradient(135deg,#2b230f,#151208);
+  border-color:#d2a832;
+  color:#fff0ad;
+  box-shadow:0 0 0 3px #f5c54218,0 7px 22px #0007;
+}
+.oauth-button:focus-visible{outline:2px solid #f5c542;outline-offset:3px}
+.google-mark{color:#f5c542;background:transparent;text-shadow:0 0 12px #f5c54244}
+.oauth-button:disabled{border-color:#514014;background:#11100b;color:#8f8053}
