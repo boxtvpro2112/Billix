@@ -184,6 +184,24 @@ $("googleSignIn").onclick=async()=>{
  }
 };
 
+$("linkedinSignIn").onclick=async()=>{
+ const button=$("linkedinSignIn");
+ if(!db){say("Billix bağlantısı hazır değil. Sayfayı yenileyip tekrar dene.");return}
+ button.disabled=true;
+ button.classList.add("is-loading");
+ try{
+  const result=await db.auth.signInWithOAuth({
+   provider:"linkedin_oidc",
+   options:{redirectTo:window.location.origin}
+  });
+  if(result.error)throw result.error;
+ }catch(error){
+  fail(error);
+  button.disabled=false;
+  button.classList.remove("is-loading");
+ }
+};
+
 
 async function start(){
  initCaptcha();
@@ -408,7 +426,7 @@ async function enforceMfa(){
  return true;
 }
 
-async function loadBusinesses(){if(!user?.id){fail(new Error("Oturum bilgisi alınamadı. Lütfen tekrar giriş yap."));return}$("setup").classList.add("hide");$("auth").classList.add("hide");$("app").classList.remove("hide");$("userEmail").textContent=user.email||"";$("welcome").textContent="Merhaba, "+(user.user_metadata?.full_name||user.email.split("@")[0]);let r=await db.from("businesses").select("*").order("created_at");if(r.error){fail(r.error);return}businesses=r.data||[];await loadPartnerships();if(!businesses.length){business=null;paintBusinessSelect();paintMoneyRain();go("partners");return}business=businesses.find(x=>x.id===localStorage.getItem("billix_biz"))||businesses[0];localStorage.setItem("billix_biz",business.id);paintBusinessSelect();paintMoneyRain();await loadData()}
+async function loadBusinesses(){if(!user?.id){fail(new Error("Oturum bilgisi alınamadı. Lütfen tekrar giriş yap."));return}$("setup").classList.add("hide");$("auth").classList.add("hide");$("app").classList.remove("hide");$("userEmail").textContent=user.email||"";$("welcome").textContent="Merhaba, "+(user.user_metadata?.full_name||user.email.split("@")[0]);let r=await db.from("businesses").select("*").order("created_at");if(r.error){fail(r.error);return}businesses=r.data||[];await loadPartnerships();if(!businesses.length){business=null;paintBusinessSelect();paintMoneyRain();go("partners");return}const rememberedBusinessId=localStorage.getItem("billix_biz");const ownedBusinesses=businesses.filter(x=>x.user_id===user.id);business=ownedBusinesses.find(x=>x.id===rememberedBusinessId)||ownedBusinesses[0]||businesses.find(x=>x.id===rememberedBusinessId)||businesses[0];localStorage.setItem("billix_biz",business.id);paintBusinessSelect();paintMoneyRain();await loadData()}
 function paintBusinessSelect(){$("businessSelect").innerHTML=businesses.map(b=>'<option value="'+b.id+'">'+esc(b.name)+(b.user_id===user?.id?"":" · Ortak")+"</option>").join("");if(business)$("businessSelect").value=business.id}
 $("addBusiness").onclick=businessModal;
 function currencyField(value){return {n:"currency",l:"Para birimi",opts:currencyOptions.map(([v,t])=>({v,t})),val:value||"TRY",full:true}}
