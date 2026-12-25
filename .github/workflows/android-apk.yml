@@ -9,6 +9,7 @@ on:
       - "package.json"
       - "package-lock.json"
       - "capacitor.config.json"
+      - "mobile/**"
       - ".github/workflows/android-apk.yml"
 
 permissions:
@@ -18,37 +19,28 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-
-      - name: Set up Java
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "21"
-
       - name: Install Capacitor
         run: npm install
-
-      - name: Prepare Android project
+      - name: Prepare mobile app
         run: |
           mkdir -p www
-          printf '<!doctype html><html><head><meta charset="utf-8"></head><body>Billix is loading…</body></html>' > www/index.html
+          cp mobile/index.html www/index.html
+          cp mobile/mobile.css www/mobile.css
+          cp mobile/mobile.js www/mobile.js
           npx cap add android
           npx cap sync android
-
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: billix-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
