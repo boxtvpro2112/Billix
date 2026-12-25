@@ -31,12 +31,31 @@ jobs:
         run: npm install
       - name: Prepare mobile app
         run: |
-          mkdir -p www/mobile
+          mkdir -p www/mobile www/assets
+          cp assets/billix-logo.svg www/assets/billix-logo.svg
           cp mobile/index.html www/index.html
           cp mobile/mobile.css www/mobile.css
           cp mobile/mobile.js www/mobile.js
           cp mobile/captcha.html www/mobile/captcha.html
           npx cap add android
+          mkdir -p android/app/src/main/java/com/dolunayvibecoding/billix android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi-v26
+          cat > android/app/src/main/res/drawable/billix_icon_foreground.xml <<'ICON'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="512" android:viewportHeight="512"><path android:fillColor="#F4C542" android:pathData="M105,80h302v352h-302z"/><path android:fillColor="#101215" android:pathData="M180,140h125c65,0 100,32 100,86 0,38 -20,62 -55,72 43,9 66,35 66,76 0,61 -43,92 -112,92h-124z M240,190v86h60c30,0 45,-15 45,-44 0,-27 -15,-42 -45,-42z M240,326v90h62c35,0 53,-15 53,-45 0,-30 -18,-45 -53,-45z"/></vector>
+          ICON
+          cat > android/app/src/main/res/drawable/billix_icon_background.xml <<'ICON'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:fillColor="#101215" android:pathData="M0,0h108v108h-108z"/></vector>
+          ICON
+          cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'ICON'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@drawable/billix_icon_background"/><foreground android:drawable="@drawable/billix_icon_foreground"/></adaptive-icon>
+          ICON
+          cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          s = s.replace('android:name=".MainActivity"', 'android:name=".MainActivity" android:screenOrientation="fullSensor"')
+          p.write_text(s)
+          PY
           mkdir -p android/app/src/main/java/com/dolunayvibecoding/billix
           cat > android/app/src/main/java/com/dolunayvibecoding/billix/MainActivity.java <<'JAVA'
           package com.dolunayvibecoding.billix;
