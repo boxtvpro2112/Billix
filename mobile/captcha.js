@@ -67,6 +67,7 @@
           return true;
         }
       });
+      showStatus("");
       if (timeoutTimer) clearTimeout(timeoutTimer);
     } catch (error) {
       console.error("Billix Turnstile render failed:", error);
