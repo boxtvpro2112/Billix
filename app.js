@@ -281,7 +281,6 @@ $("recoverySetupForm").onsubmit=async e=>{
   say("Yeni Authenticator etkin. Eski doğrulama faktörleri kaldırıldı.");
  }catch(err){fail(err)}finally{b.disabled=false}
 };
-$("security").onclick=openMfa;
 $("mfaClose").onclick=closeMfa;
 $("mfaModal").onclick=e=>{if(e.target===$("mfaModal"))closeMfa()};
 function closeMfa(){$("mfaModal").classList.add("hide");$("mfaSetup").classList.add("hide");$("mfaManage").classList.add("hide");mfaPendingFactor=null;mfaChallengeId=null;$("mfaCode").value=""}
