@@ -40,7 +40,7 @@ function renderCaptcha(){
       size:"flexible",
       callback:token=>{status.textContent="";send({type:"BILLIX_CAPTCHA_TOKEN",token})},
       "expired-callback":()=>send({type:"BILLIX_CAPTCHA_TOKEN",token:""}),
-      "error-callback":()=>fail("Doğrulama başlatılamadı. İnternet bağlantını kontrol et.")
+      "error-callback":errorCode=>{console.error("Billix Turnstile error code:",errorCode);fail("Doğrulama başlatılamadı. Hata kodu: "+errorCode);return true}
     });
   }catch(error){
     console.error("Billix Turnstile render error",error);
