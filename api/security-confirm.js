@@ -13,11 +13,11 @@ const sendHtml = (res, status, html) => {
   res.setHeader("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
   res.end(html);
 };
-const page = (title, message, form = "") => \`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>\${esc(title)} - Billix</title></head>
+const page = (title, message, form = "") => `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} - Billix</title></head>
 <body style="margin:0;background:#080808;color:#f5f5f5;font-family:Arial,sans-serif;padding:24px 12px">
 <main style="max-width:520px;margin:8vh auto;background:#151515;border:1px solid #333;border-radius:16px;padding:28px">
-<div style="font-size:28px;font-weight:800;color:#facc15">billix</div><h2>\${esc(title)}</h2><p style="line-height:1.7;color:#ddd">\${esc(message)}</p>\${form}
-</main></body></html>\`;
+<div style="font-size:28px;font-weight:800;color:#facc15">billix</div><h2>${esc(title)}</h2><p style="line-height:1.7;color:#ddd">${esc(message)}</p>${form}
+</main></body></html>`;
 
 async function rest(url, key, path, options = {}) {
   const response = await fetch(url + "/rest/v1/" + path, {
@@ -79,7 +79,7 @@ module.exports = async function handler(req, res) {
       const label = recognized ? "Evet, bu giriş bendim" : "Hayır, bu giriş bana ait değil";
       const buttonColor = recognized ? "#facc15" : "#b91c1c";
       const buttonText = recognized ? "#111" : "#fff";
-      const form = \`<form method="POST" style="margin-top:24px"><input type="hidden" name="token" value="\${esc(token)}"><button type="submit" style="border:0;border-radius:9px;padding:14px 18px;font-weight:700;font-size:15px;background:\${buttonColor};color:\${buttonText};cursor:pointer">\${label}</button></form><p style="font-size:12px;color:#999;margin-top:22px">Güvenlik nedeniyle e-posta bağlantısını açmak tek başına işlem yapmaz. Devam etmek için yukarıdaki düğmeye bas.</p>\`;
+      const form = `<form method="POST" style="margin-top:24px"><input type="hidden" name="token" value="${esc(token)}"><button type="submit" style="border:0;border-radius:9px;padding:14px 18px;font-weight:700;font-size:15px;background:${buttonColor};color:${buttonText};cursor:pointer">${label}</button></form><p style="font-size:12px;color:#999;margin-top:22px">Güvenlik nedeniyle e-posta bağlantısını açmak tek başına işlem yapmaz. Devam etmek için yukarıdaki düğmeye bas.</p>`;
       return sendHtml(res, 200, page("Giriş doğrulaması", "Billix hesabına yapılan girişin sana ait olduğunu doğrulamak üzeresin. Devam etmek istediğine emin misin?", form));
     }
 
