@@ -5,11 +5,11 @@
 <meta name="theme-color" content="#090a0c"><title>Billix Mobil</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="mobile.css">
+<link rel="icon" type="image/svg+xml" href="assets/billix-logo.svg"><link rel="stylesheet" href="mobile.css">
 </head>
 <body>
 <main class="shell">
-<header><a class="brand"><b>b<span>.</span></b> billix</a><button id="skip">Atla</button></header>
+<header><a class="brand"><img src="assets/billix-logo.svg" alt="" class="mobile-brand-icon"> billix</a><button id="skip">Atla</button></header>
 <section id="onboarding" class="intro">
 <div class="visual"><div class="glow"></div><div class="orbit"></div>
 <div class="backcard"><small>AYLIK DEĞİŞİM</small><strong id="change">+%18,6</strong><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
@@ -42,7 +42,7 @@
 </section>
 
 <section id="dashboardScreen" class="dashboard hidden">
-  <header class="dash-header"><div class="dash-brand"><b>b<span>.</span></b><span>billix</span></div><button id="dashProfile" class="avatar" aria-label="Hesap ayarları">●</button></header>
+  <header class="dash-header"><div class="dash-brand"><img src="assets/billix-logo.svg" alt="" class="mobile-brand-icon"> <span>billix</span></div><button id="dashProfile" class="avatar" aria-label="Hesap ayarları">●</button></header>
   <div class="dash-business"><div><small>AKTİF İŞLETME</small><select id="dashBusinessSelect" aria-label="İşletme seç"></select></div><button id="dashAddBusiness" class="icon-action" aria-label="İşletme ekle">＋</button></div>
   <div id="dashNoBusiness" class="empty-business hidden"><div class="empty-icon">＋</div><h2>İlk işletmeni oluştur</h2><p>Gelir ve giderlerini takip etmeye başlamak için işletme bilgilerini ekle.</p><form id="dashBusinessForm"><input id="dashBusinessName" placeholder="İşletme adı" maxlength="120" required><select id="dashCurrency"><option value="TRY">Türk lirası · TRY ₺</option><option value="USD">ABD doları · USD $</option><option value="EUR">Euro · EUR €</option><option value="GBP">İngiliz sterlini · GBP £</option></select><button class="dash-primary" type="submit">İşletme oluştur</button></form></div>
   <div id="dashContent">
