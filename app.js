@@ -564,11 +564,11 @@ $("deleteAccountForm").onsubmit=async e=>{
  const email=$("deleteAccountEmail").value.trim().toLowerCase(),phrase=$("deleteAccountPhrase").value.trim();
  if(email!==(user?.email||"").toLowerCase()){say("Girdiğin e-posta adresi hesabınla eşleşmiyor.");return}
  if(phrase!=="BILLIX-DELETE"){say("Onay metnini tam olarak BILLIX-DELETE şeklinde yaz.");return}
- const assurance=await db.auth.mfa.getAuthenticatorAssuranceLevel();if(assurance.error)throw assurance.error;
- if(assurance.data?.currentLevel!=="aal2"){say("Hesap silme için Authenticator doğrulamasını yeniden tamamlayarak giriş yap.");return}
  if(!confirm("Hesabın, işletmelerin ve finans kayıtların kalıcı olarak silinecek. Bu işlem geri alınamaz. Devam edilsin mi?"))return;
  const b=e.currentTarget.querySelector("button");b.disabled=true;
  try{
+  const assurance=await db.auth.mfa.getAuthenticatorAssuranceLevel();if(assurance.error)throw assurance.error;
+  if(assurance.data?.currentLevel!=="aal2")throw new Error("Hesap silme için Authenticator doğrulamasını yeniden tamamlayarak giriş yap.");
   const session=(await db.auth.getSession()).data?.session;if(!session?.access_token)throw new Error("Oturum bulunamadı. Yeniden giriş yap.");
   const response=await fetch("/api/delete-account",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({email,confirmation:phrase})});
   const result=await response.json().catch(()=>({}));if(!response.ok||!result.ok)throw new Error(result.error||"Hesap silinemedi.");
