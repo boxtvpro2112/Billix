@@ -37,6 +37,34 @@ jobs:
           cp mobile/mobile.js www/mobile.js
           cp mobile/captcha.html www/mobile/captcha.html
           npx cap add android
+          mkdir -p android/app/src/main/java/com/dolunayvibecoding/billix
+          cat > android/app/src/main/java/com/dolunayvibecoding/billix/MainActivity.java <<'JAVA'
+          package com.dolunayvibecoding.billix;
+
+          import android.os.Bundle;
+          import android.webkit.CookieManager;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+            @Override
+            public void onCreate(Bundle savedInstanceState) {
+              super.onCreate(savedInstanceState);
+              WebView webView = getBridge().getWebView();
+              if (webView != null) {
+                WebSettings settings = webView.getSettings();
+                settings.setJavaScriptEnabled(true);
+                settings.setDomStorageEnabled(true);
+                settings.setDatabaseEnabled(true);
+                settings.setLoadsImagesAutomatically(true);
+                CookieManager cookies = CookieManager.getInstance();
+                cookies.setAcceptCookie(true);
+                cookies.setAcceptThirdPartyCookies(webView, true);
+              }
+            }
+          }
+          JAVA
           npx cap sync android
       - name: Build debug APK
         working-directory: android
