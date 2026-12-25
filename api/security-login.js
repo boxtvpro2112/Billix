@@ -165,22 +165,22 @@ module.exports = async function handler(req, res) {
       const yesHref = esc(yesUrl);
       const noHref = esc(noUrl);
 
-      const html = \`<!doctype html><html lang="tr"><head><meta charset="utf-8"></head>
+      const html = `<!doctype html><html lang="tr"><head><meta charset="utf-8"></head>
       <body style="margin:0;background:#080808;color:#f5f5f5;font-family:Arial,sans-serif;padding:28px 12px">
       <div style="max-width:560px;margin:auto;background:#151515;border:1px solid #333;border-radius:16px;padding:28px">
       <div style="font-size:26px;font-weight:800;color:#facc15">billix</div>
       <h2 style="color:#fff">Şüpheli giriş bildirimi</h2>
-      <p>Hesabında <b>\${esc(reasons)}</b> ile yeni bir giriş algıladık.</p>
+      <p>Hesabında <b>${esc(reasons)}</b> ile yeni bir giriş algıladık.</p>
       <div style="background:#202020;border-radius:10px;padding:16px;line-height:1.8">
-      <b>Zaman:</b> \${esc(time)} (Türkiye saati)<br>
-      <b>IP adresi:</b> \${safeIp}<br>
-      <b>Cihaz / tarayıcı:</b><br>\${safeDevice}
+      <b>Zaman:</b> ${esc(time)} (Türkiye saati)<br>
+      <b>IP adresi:</b> ${safeIp}<br>
+      <b>Cihaz / tarayıcı:</b><br>${safeDevice}
       </div>
       <p style="margin-top:22px">Bu giriş sana mı ait?</p>
-      <p><a href="\${yesHref}" style="display:inline-block;background:#facc15;color:#111;text-decoration:none;font-weight:700;padding:13px 18px;border-radius:9px;margin:4px">Evet, bendim</a></p>
-      <p><a href="\${noHref}" style="display:inline-block;background:#b91c1c;color:#fff;text-decoration:none;font-weight:700;padding:13px 18px;border-radius:9px;margin:4px">Hayır, ben değildim</a></p>
+      <p><a href="${yesHref}" style="display:inline-block;background:#facc15;color:#111;text-decoration:none;font-weight:700;padding:13px 18px;border-radius:9px;margin:4px">Evet, bendim</a></p>
+      <p><a href="${noHref}" style="display:inline-block;background:#b91c1c;color:#fff;text-decoration:none;font-weight:700;padding:13px 18px;border-radius:9px;margin:4px">Hayır, ben değildim</a></p>
       <p style="color:#aaa;font-size:12px;line-height:1.6;margin-top:24px">Bağlantılar 1 saat geçerlidir ve yalnızca bir kez kullanılabilir. Bağlantıya tıklamak tek başına karar vermez; açılan sayfada ayrıca onay vermen gerekir. Bu girişi sen yapmadıysan hesabını güvene almak için şifre sıfırlama adımlarını izle.</p>
-      </div></body></html>\`;
+      </div></body></html>`;
 
       const text = [
         "Billix güvenlik bildirimi",
