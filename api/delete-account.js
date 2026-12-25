@@ -16,7 +16,7 @@ module.exports=async function handler(req,res){
   try{claims=JSON.parse(Buffer.from(parts[1],"base64url").toString("utf8"));}catch{return json(res,401,{error:"Invalid session token."});}
   if(claims.aal!=="aal2"||!claims.sub||claims.sub!==user.id)return json(res,403,{error:"Complete two-factor authentication before deleting your account."});
   const body=typeof req.body==="object"&&req.body?req.body:JSON.parse(req.body||"{}");
-  if(String(body.confirmation||"")!=="HESABIMI SİL"||String(body.email||"").trim().toLowerCase()!==user.email.toLowerCase())return json(res,400,{error:"Account deletion confirmation did not match."});
+  if(String(body.confirmation||"")!=="BILLIX-DELETE"||String(body.email||"").trim().toLowerCase()!==user.email.toLowerCase())return json(res,400,{error:"Account deletion confirmation did not match."});
   const deleted=await fetch(supabaseUrl+"/auth/v1/admin/users/"+encodeURIComponent(user.id),{method:"DELETE",headers:{apikey:serviceKey,Authorization:"Bearer "+serviceKey}});
   if(!deleted.ok){const detail=(await deleted.text()).slice(0,300);console.error("Account deletion failed:",deleted.status,detail);return json(res,500,{error:"Account could not be deleted. Please contact support."});}
   return json(res,200,{ok:true});
