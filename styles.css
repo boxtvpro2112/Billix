@@ -398,3 +398,36 @@ body.night-theme #app aside .brand::after{content:none!important;display:none!im
  letter-spacing:-1px;line-height:1;
 }
 .linkedin-oauth:hover .linkedin-mark{background:#ffe27a}
+
+/* Billix floating navigation drawer */
+#sidebar{position:fixed!important;inset:0 auto 0 0!important;width:min(310px,calc(100vw - 42px))!important;max-width:calc(100vw - 42px);transform:translateX(-110%);transition:transform .24s ease!important;z-index:36!important;border:1px solid #302a1d!important;border-left:0!important;border-radius:0 18px 18px 0;box-shadow:18px 0 55px #000a;overflow-y:auto}
+#sidebar.open{transform:translateX(0)!important}
+#sidebar .drawer-head{display:flex;align-items:center;justify-content:space-between;padding:0 4px 26px 8px}
+#sidebar .drawer-head .brand{padding:0}
+.drawer-close{width:34px;height:34px;border:1px solid #40371d;border-radius:10px;background:#17140c;color:#ffe27a;font-size:22px;line-height:1}
+.sidebar-backdrop{position:fixed;inset:0;z-index:35;border:0;border-radius:0;background:#0009;backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;cursor:default}
+.sidebar-backdrop.show{opacity:1;visibility:visible}
+#menu{display:block!important;flex:0 0 auto}
+main{margin-left:0!important;margin-right:0!important}
+#sidebar nav{gap:5px}
+#sidebar .nav{width:100%;min-height:43px;padding:12px 13px;border:1px solid transparent;text-align:left}
+#sidebar .nav.active{border-color:#514014}
+#sidebar .side-bottom{margin-top:auto}
+#accountSettings{padding-bottom:30px}
+.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.settings-card{min-width:0;align-self:start}
+.settings-card form{display:grid;gap:2px;margin-top:18px}
+.settings-card form label{margin-bottom:12px}
+.settings-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.settings-card-head h3{font:800 15px Manrope;margin:0 0 6px}
+.settings-card-head p{color:var(--muted);font-size:11px;line-height:1.6;margin:0}
+.settings-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid #514014;border-radius:12px;background:#211b0b;color:#ffe27a;font-size:18px;font-weight:800}
+.settings-card>.secondary{margin-top:18px}
+.settings-danger{border-color:#71323a;background:linear-gradient(145deg,#1b1113,#100d0d)}
+.settings-danger .settings-icon{border-color:#71323a;background:#32191d;color:#ff9aa5}
+.danger-button{border:1px solid #9a3b48;border-radius:10px;padding:12px 16px;background:linear-gradient(120deg,#a83242,#701d2a);color:#fff;font-weight:800}
+.settings-warning{display:block;margin-top:12px;color:#e7a5ad;font-size:10px;line-height:1.5}
+@media(max-width:780px){#sidebar{z-index:36!important}main{margin:0!important}.settings-grid{grid-template-columns:1fr}.settings-card{padding:16px}.drawer-head{padding-bottom:22px!important}}
+@media(prefers-reduced-motion:reduce){#sidebar,.sidebar-backdrop{transition:none!important}}
+html[dir="rtl"] #sidebar{inset:0 0 0 auto!important;border-left:0!important;border-right:1px solid #302a1d!important;border-radius:18px 0 0 18px;transform:translateX(110%)}
+html[dir="rtl"] #sidebar.open{transform:translateX(0)!important}

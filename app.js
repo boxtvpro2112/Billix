@@ -281,7 +281,6 @@ $("recoverySetupForm").onsubmit=async e=>{
   say("Yeni Authenticator etkin. Eski doğrulama faktörleri kaldırıldı.");
  }catch(err){fail(err)}finally{b.disabled=false}
 };
-$("security").onclick=openMfa;
 $("mfaClose").onclick=closeMfa;
 $("mfaModal").onclick=e=>{if(e.target===$("mfaModal"))closeMfa()};
 function closeMfa(){$("mfaModal").classList.add("hide");$("mfaSetup").classList.add("hide");$("mfaManage").classList.add("hide");mfaPendingFactor=null;mfaChallengeId=null;$("mfaCode").value=""}
@@ -516,8 +515,71 @@ function renderReports(){
  }
 }
 $("period").onchange=renderOverview;$("reportPeriod").onchange=renderReports;$("trendPeriod").onchange=drawProfitLine;
-function go(v){document.querySelectorAll(".view").forEach(x=>x.classList.add("hide"));$(v).classList.remove("hide");document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x.dataset.view===v));$("pageTitle").textContent=({overview:"Genel bakış",transactions:"İşlemler",items:"Ürün ve kalemler",reports:"Raporlar",community:"Topluluk",partners:"İş ortakları",automations:"İşlem otomasyonu"})[v];$("sidebar").classList.remove("open");if(v==="reports")renderReports();if(v==="community")loadCommunity();if(v==="partners"){loadPartnerships().then(renderPartnerships).catch(fail)}if(v==="automations")loadData().catch(fail)}
-document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>go(b.dataset.view));$("menu").onclick=()=>$("sidebar").classList.toggle("open");$("settings").onclick=()=>say("Billix bağlantısı merkezi olarak yönetilir.");async function logout(){try{const r=await db.auth.signOut();if(r.error)throw r.error;user=null;business=null;businesses=[];items=[];tx=[];partnerInvites=[];$("app").classList.add("hide");$("auth").classList.remove("hide");resetCaptcha();say("Güvenli çıkış yapıldı.")}catch(e){fail(e)}}$("logout").onclick=logout;$("headerLogout").onclick=logout;window.onresize=()=>{if(!$("overview").classList.contains("hide"))draw($("chart"),monthly(6));if(!$("reports").classList.contains("hide")){let rs=sums(filtered($("reportPeriod").value));drawProfitPie(rs.income,rs.expense);drawProfitLine()}};
+function setSidebar(open){$("sidebar").classList.toggle("open",open);$("sidebarBackdrop").classList.toggle("show",open);$("menu").setAttribute("aria-expanded",String(open));}
+function renderAccountSettings(){
+ if(!user)return;
+ $("profileName").value=user.user_metadata?.full_name||"";
+ $("currentEmail").value=user.email||"";
+ $("newEmail").value="";
+ $("deleteAccountEmail").value="";
+ $("deleteAccountPhrase").value="";
+ $("settingsNewPassword").value="";
+ $("settingsPasswordConfirm").value="";
+ const result=passwordStrength("");
+ $("settingsPasswordStrength").classList.remove("is-medium","is-strong");
+ $("settingsPasswordStrength").classList.add("is-weak");
+ $("settingsPasswordStrengthLabel").textContent=result.label;
+ $("settingsPasswordStrengthHint").textContent=result.hint;
+ $("settingsPasswordStrength").querySelectorAll(".strength-track span").forEach(x=>x.classList.remove("filled"));
+}
+$("profileForm").onsubmit=async e=>{
+ e.preventDefault();const name=$("profileName").value.trim();if(name.length<2||name.length>80){say("Ad en az 2, en fazla 80 karakter olmalı.");return}
+ const b=e.currentTarget.querySelector("button");b.disabled=true;
+ try{const r=await db.auth.updateUser({data:{...(user.user_metadata||{}),full_name:name}});if(r.error)throw r.error;user=r.data.user||user;$("welcome").textContent="Merhaba, "+name;say("Hesap adın güncellendi.");}
+ catch(err){fail(err)}finally{b.disabled=false}
+};
+$("emailChangeForm").onsubmit=async e=>{
+ e.preventDefault();const email=$("newEmail").value.trim().toLowerCase();if(!email||email===(user?.email||"").toLowerCase()){say("Farklı bir e-posta adresi gir.");return}
+ const b=e.currentTarget.querySelector("button");b.disabled=true;
+ try{const r=await db.auth.updateUser({email});if(r.error)throw r.error;say("E-posta değişikliği için doğrulama bağlantısı gönderildi. Gelen kutunu kontrol et.");$("newEmail").value="";}
+ catch(err){fail(err)}finally{b.disabled=false}
+};
+$("settingsNewPassword").addEventListener("input",()=>{
+ const value=$("settingsNewPassword").value,result=passwordStrength(value),box=$("settingsPasswordStrength");
+ box.classList.toggle("is-weak",result.level===0);box.classList.toggle("is-medium",result.level===1);box.classList.toggle("is-strong",result.level===2);
+ $("settingsPasswordStrengthLabel").textContent=result.label;$("settingsPasswordStrengthHint").textContent=result.hint;
+ box.querySelectorAll(".strength-track span").forEach((bar,i)=>bar.classList.toggle("filled",i<=result.level&&!!value));
+});
+$("settingsPasswordForm").onsubmit=async e=>{
+ e.preventDefault();const password=$("settingsNewPassword").value,confirmPassword=$("settingsPasswordConfirm").value,result=passwordStrength(password);
+ if(result.level===0){say("Zayıf şifre kabul edilmiyor. En az orta güvenlikte bir şifre oluştur.");return}
+ if(password!==confirmPassword){say("Şifreler birbiriyle eşleşmiyor.");$("settingsPasswordConfirm").focus();return}
+ const b=e.currentTarget.querySelector("button");b.disabled=true;
+ try{const r=await db.auth.updateUser({password});if(r.error)throw r.error;$("settingsNewPassword").value="";$("settingsPasswordConfirm").value="";say("Şifren güncellendi.");}
+ catch(err){fail(err)}finally{b.disabled=false}
+};
+$("deleteAccountForm").onsubmit=async e=>{
+ e.preventDefault();
+ const email=$("deleteAccountEmail").value.trim().toLowerCase(),phrase=$("deleteAccountPhrase").value.trim();
+ if(email!==(user?.email||"").toLowerCase()){say("Girdiğin e-posta adresi hesabınla eşleşmiyor.");return}
+ if(phrase!=="BILLIX-DELETE"){say("Onay metnini tam olarak BILLIX-DELETE şeklinde yaz.");return}
+ if(!confirm("Hesabın, işletmelerin ve finans kayıtların kalıcı olarak silinecek. Bu işlem geri alınamaz. Devam edilsin mi?"))return;
+ const b=e.currentTarget.querySelector("button");b.disabled=true;
+ try{
+  const assurance=await db.auth.mfa.getAuthenticatorAssuranceLevel();if(assurance.error)throw assurance.error;
+  if(assurance.data?.currentLevel!=="aal2")throw new Error("Hesap silme için Authenticator doğrulamasını yeniden tamamlayarak giriş yap.");
+  const session=(await db.auth.getSession()).data?.session;if(!session?.access_token)throw new Error("Oturum bulunamadı. Yeniden giriş yap.");
+  const response=await fetch("/api/delete-account",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({email,confirmation:phrase})});
+  const result=await response.json().catch(()=>({}));if(!response.ok||!result.ok)throw new Error(result.error||"Hesap silinemedi.");
+  user=null;business=null;businesses=[];items=[];tx=[];partnerInvites=[];scheduledTransactions=[];
+  localStorage.removeItem("billix_biz");localStorage.removeItem("billix_device_id");
+  try{await db.auth.signOut({scope:"local"})}catch{}
+  $("app").classList.add("hide");$("auth").classList.remove("hide");authMode("login");say("Hesabın ve bağlı verilerin silindi.");
+ }catch(err){fail(err)}finally{b.disabled=false}
+};
+function go(v){document.querySelectorAll(".view").forEach(x=>x.classList.add("hide"));$(v).classList.remove("hide");document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x.dataset.view===v));$("pageTitle").textContent=({overview:"Genel bakış",transactions:"İşlemler",items:"Ürün ve kalemler",reports:"Raporlar",community:"Topluluk",partners:"İş ortakları",automations:"İşlem otomasyonu",accountSettings:"Ayarlar"})[v];setSidebar(false);if(v==="reports")renderReports();if(v==="community")loadCommunity();if(v==="partners"){loadPartnerships().then(renderPartnerships).catch(fail)}if(v==="automations")loadData().catch(fail);if(v==="accountSettings")renderAccountSettings()}
+document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>go(b.dataset.view));$("menu").onclick=()=>setSidebar(!$("sidebar").classList.contains("open"));$("sidebarClose").onclick=()=>setSidebar(false);$("sidebarBackdrop").onclick=()=>setSidebar(false);$("securitySettings").onclick=openMfa;$("settings").onclick=()=>say("Billix bağlantısı merkezi olarak yönetilir.");
+async function logout(){try{const r=await db.auth.signOut();if(r.error)throw r.error;user=null;business=null;businesses=[];items=[];tx=[];partnerInvites=[];$("app").classList.add("hide");$("auth").classList.remove("hide");resetCaptcha();say("Güvenli çıkış yapıldı.")}catch(e){fail(e)}}$("logout").onclick=logout;$("headerLogout").onclick=logout;window.onresize=()=>{if(!$("overview").classList.contains("hide"))draw($("chart"),monthly(6));if(!$("reports").classList.contains("hide")){let rs=sums(filtered($("reportPeriod").value));drawProfitPie(rs.income,rs.expense);drawProfitLine()}};
 
 const communities={
  girisimcilik:{name:"girisimcilik",description:"Türkiye'den girişimcilik deneyimleri, iş kurma ve büyütme üzerine paylaşımlar.",url:"https://www.reddit.com/r/girisimcilik/"},
