@@ -1,0 +1,13 @@
+{
+  "appId": "com.dolunayvibecoding.billix",
+  "appName": "Billix",
+  "webDir": "www",
+  "server": {
+    "url": "https://billix-seven.vercel.app",
+    "cleartext": false,
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
