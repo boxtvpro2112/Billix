@@ -83,6 +83,22 @@ module.exports = async function handler(req, res) {
     }
 
     const deviceLabel = String(body.deviceLabel || "Unknown device").slice(0, 500);
+
+    // Retain IP/device login history for 90 days; expired one-time tokens are cleaned as well.
+    const retentionCutoff = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();
+    const cleanupNow = new Date().toISOString();
+    try {
+      await rest(supabaseUrl, serviceKey,
+        "security_login_events?created_at=lt." + encodeURIComponent(retentionCutoff),
+        { method: "DELETE", headers: { Prefer: "return=minimal" } });
+      await rest(supabaseUrl, serviceKey,
+        "security_login_confirmations?expires_at=lt." + encodeURIComponent(cleanupNow),
+        { method: "DELETE", headers: { Prefer: "return=minimal" } });
+    } catch (cleanupError) {
+      // Cleanup must never block a legitimate sign-in.
+      console.warn("Security history cleanup skipped:", cleanupError.message);
+    }
+
     // Prefer Vercel's server-provided real-IP header; validate before storing in an inet column.
     const rawIp = String(req.headers["x-real-ip"] || req.headers["x-forwarded-for"] || "")
       .split(",")[0].trim();
