@@ -69,11 +69,20 @@ module.exports = async function handler(req, res) {
       const rows = await rest(
         supabaseUrl, serviceKey,
         "security_login_confirmations?token_hash=eq." + tokenHash +
-        "&select=decision,expires_at,used_at&limit=1"
+        "&select=decision,expires_at,used_at,event_id,user_id&limit=1"
       );
       const record = rows?.[0];
       if (!record || record.used_at || new Date(record.expires_at).getTime() <= Date.now()) {
         return sendHtml(res, 410, page("Bağlantı süresi dolmuş", "Bu bağlantı kullanılmış, geçersiz veya süresi dolmuş. Yeni bir giriş bildirimi bekleyebilir ya da Billix hesabını açabilirsin."));
+      }
+      const eventRows = await rest(
+        supabaseUrl, serviceKey,
+        "security_login_events?id=eq." + encodeURIComponent(record.event_id) +
+        "&user_id=eq." + encodeURIComponent(record.user_id) +
+        "&select=confirmation_status&limit=1"
+      );
+      if (!eventRows?.[0] || eventRows[0].confirmation_status !== "pending") {
+        return sendHtml(res, 410, page("Bu giriş zaten yanıtlandı", "Bu giriş için daha önce bir doğrulama kararı verilmiş."));
       }
       const recognized = record.decision === "recognized";
       const label = recognized ? "Evet, bu giriş bendim" : "Hayır, bu giriş bana ait değil";
@@ -100,19 +109,23 @@ module.exports = async function handler(req, res) {
     }
 
     const status = record.decision === "recognized" ? "recognized" : "unrecognized";
-    await rest(
+    const updatedEvent = await rest(
       supabaseUrl, serviceKey,
       "security_login_events?id=eq." + encodeURIComponent(record.event_id) +
-      "&user_id=eq." + encodeURIComponent(record.user_id),
+      "&user_id=eq." + encodeURIComponent(record.user_id) +
+      "&confirmation_status=eq.pending",
       {
         method: "PATCH",
-        headers: { Prefer: "return=minimal" },
+        headers: { Prefer: "return=representation" },
         body: JSON.stringify({
           confirmation_status: status,
           confirmed_at: now
         })
       }
     );
+    if (!updatedEvent?.length) {
+      return sendHtml(res, 409, page("Bu giriş zaten yanıtlandı", "Bu giriş için daha önce bir doğrulama kararı verilmiş. Diğer e-posta bağlantısı artık kullanılamaz."));
+    }
 
     if (status === "recognized") {
       return sendHtml(res, 200, page("Giriş doğrulandı", "Teşekkürler. Bu girişin sana ait olduğunu kaydettik. Billix hesabını güvenle kullanmaya devam edebilirsin."));
