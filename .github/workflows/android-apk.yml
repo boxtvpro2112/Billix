@@ -31,10 +31,11 @@ jobs:
         run: npm install
       - name: Prepare mobile app
         run: |
-          mkdir -p www
+          mkdir -p www/mobile
           cp mobile/index.html www/index.html
           cp mobile/mobile.css www/mobile.css
           cp mobile/mobile.js www/mobile.js
+          cp mobile/captcha.html www/mobile/captcha.html
           npx cap add android
           npx cap sync android
       - name: Build debug APK
