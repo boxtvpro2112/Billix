@@ -18,6 +18,9 @@ create table if not exists public.security_login_events (
 create index if not exists security_login_events_user_created_idx
   on public.security_login_events (user_id, created_at desc);
 
+create index if not exists security_login_events_created_idx
+  on public.security_login_events (created_at);
+
 create table if not exists public.security_login_confirmations (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
