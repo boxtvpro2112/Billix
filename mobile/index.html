@@ -1,1 +1,53 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090a0c"><title>Billix Mobil</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="mobile.css"></head><body><main class="shell"><header><a class="brand"><b>b<span>.</span></b> billix</a><button id="skip">Atla</button></header><section class="intro"><div class="visual"><div class="glow"></div><div class="orbit"></div><div class="backcard"><small>AYLIK DEĞİŞİM</small><strong id="change">+%18,6</strong><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="maincard"><div class="cardtop"><span>NET SONUÇ</span><i></i></div><strong id="amount">₺48.290<span>,00</span></strong><svg viewBox="0 0 300 100" preserveAspectRatio="none"><defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f4c542" stop-opacity=".3"/><stop offset="1" stop-color="#f4c542" stop-opacity="0"/></linearGradient></defs><path fill="url(#fill)" d="M0 80 Q30 70 50 57 T100 52 T150 35 T200 40 T250 14 T300 18 V100 H0Z"/><path d="M0 80 Q30 70 50 57 T100 52 T150 35 T200 40 T250 14 T300 18" fill="none" stroke="#f4c542" stroke-width="3" stroke-linecap="round"/></svg><div class="dates"><span>01 Ara</span><span>25 Ara</span></div></div><div class="chip"><b>↗</b><span><small>Toplam gelir</small><strong id="income">₺72.450</strong></span></div><div class="coin">₺</div></div><div class="copy"><small class="eyebrow">● İŞLETMENİN KONTROLÜ SENDE</small><h1 id="title">Finansını<br><em>tek yerden yönet.</em></h1><p id="desc">Gelirini, giderini ve işletmenin gerçek durumunu sade bir ekranda takip et.</p></div></section><footer><div class="dots"><i class="on"></i><i></i><i></i></div><div class="actions"><button id="back" class="back">Geri</button><button id="next" class="next">Devam et <b>→</b></button></div><small class="footnote">İşletme finansının mobil merkezi.</small></footer></main><script src="mobile.js"></script></body></html>
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090a0c"><title>Billix Mobil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+<main class="shell">
+<header><a class="brand"><b>b<span>.</span></b> billix</a><button id="skip">Atla</button></header>
+<section id="onboarding" class="intro">
+<div class="visual"><div class="glow"></div><div class="orbit"></div>
+<div class="backcard"><small>AYLIK DEĞİŞİM</small><strong id="change">+%18,6</strong><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="maincard"><div class="cardtop"><span>NET SONUÇ</span><i></i></div><strong id="amount">₺48.290<span>,00</span></strong>
+<svg viewBox="0 0 300 100" preserveAspectRatio="none"><defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f4c542" stop-opacity=".3"/><stop offset="1" stop-color="#f4c542" stop-opacity="0"/></linearGradient></defs><path fill="url(#fill)" d="M0 80 Q30 70 50 57 T100 52 T150 35 T200 40 T250 14 T300 18 V100 H0Z"/><path d="M0 80 Q30 70 50 57 T100 52 T150 35 T200 40 T250 14 T300 18" fill="none" stroke="#f4c542" stroke-width="3" stroke-linecap="round"/></svg><div class="dates"><span>01 Ara</span><span>25 Ara</span></div></div>
+<div class="chip"><b>↗</b><span><small>Toplam gelir</small><strong id="income">₺72.450</strong></span></div><div class="coin">₺</div></div>
+<div class="copy"><small class="eyebrow">● İŞLETMENİN KONTROLÜ SENDE</small><h1 id="title">Finansını<br><em>tek yerden yönet.</em></h1><p id="desc">Gelirini, giderini ve işletmenin gerçek durumunu sade bir ekranda takip et.</p></div>
+</section>
+<footer id="onboardingFooter"><div class="dots"><i class="on"></i><i></i><i></i></div><div class="actions"><button id="back" class="back">Geri</button><button id="next" class="next">Devam et <b>→</b></button></div><small class="footnote">İşletme finansının mobil merkezi.</small></footer>
+
+<section id="authScreen" class="auth-screen hidden">
+<div class="auth-heading"><small class="eyebrow">BILLIX HESABI</small><h1 id="authTitle">Tekrar hoş geldin.</h1><p id="authSubtitle">İşletme finansına güvenle devam et.</p></div>
+<div id="authNotice" class="notice hidden" role="status"></div>
+<form id="authForm" class="auth-form">
+<label id="nameField" class="hidden">Ad soyad<input id="fullName" autocomplete="name" placeholder="Ad Soyad" maxlength="80"></label>
+<label>E-posta<input id="email" type="email" autocomplete="email" placeholder="ornek@mail.com" required></label>
+<label>Şifre<input id="password" type="password" autocomplete="current-password" placeholder="Şifren" minlength="8" required></label>
+<div id="strengthBox" class="strength hidden"><div class="strength-bars"><i></i><i></i><i></i></div><small id="strengthText">Şifre güvenliği</small></div>
+<div class="captcha-card"><iframe id="captchaFrame" title="Robot doğrulaması" src="https://billix-seven.vercel.app/mobile/captcha.html"></iframe><small>Güvenli giriş için robot doğrulaması gereklidir.</small></div>
+<button id="authSubmit" class="next submit" type="submit">Giriş yap <b>→</b></button>
+</form>
+<div class="auth-links"><button id="forgot" type="button">Şifremi unuttum</button><span>•</span><button id="switchMode" type="button">Hesap oluştur</button></div>
+<div class="secure-note"><span>◈</span> Supabase ile güvenli kimlik doğrulama</div>
+</section>
+
+<section id="mfaScreen" class="auth-screen hidden">
+<div class="auth-heading"><small class="eyebrow">İKİ AŞAMALI GÜVENLİK</small><h1>Girişini doğrula.</h1><p>Authenticator uygulamandaki 6 haneli kodu gir.</p></div>
+<form id="mfaForm" class="auth-form"><label>Doğrulama kodu<input id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" required></label><button class="next submit" type="submit">Doğrula <b>→</b></button></form>
+<button id="cancelMfa" class="text-button" type="button">Giriş ekranına dön</button>
+</section>
+
+<section id="successScreen" class="auth-screen hidden">
+<div class="success-mark">✓</div><div class="auth-heading"><small class="eyebrow">KİMLİK DOĞRULANDI</small><h1>Billix'e hoş geldin.</h1><p id="successEmail">Hesabın doğrulandı.</p></div>
+<div class="notice">Mobil finans paneli bir sonraki geliştirme aşamasında bu ekrana bağlanacak. Hesap doğrulaması başarıyla tamamlandı.</div>
+<button id="openWeb" class="next submit" type="button">Billix web panelini aç <b>↗</b></button>
+<button id="signOut" class="text-button" type="button">Çıkış yap</button>
+</section>
+</main>
+<div id="toast" class="toast" role="status"></div>
+<script type="module" src="mobile.js"></script>
+</body></html>
