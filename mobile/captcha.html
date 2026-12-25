@@ -1,1 +1,60 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;background:#141619;color:#ddd;font:12px Arial,sans-serif;display:flex;align-items:center;justify-content:center;min-height:68px;overflow:hidden}#captcha{min-height:60px}</style></head><body><div id="captcha"></div><script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script><script>let widget=null;function send(data){parent.postMessage(data,"capacitor://localhost");parent.postMessage(data,"http://localhost");parent.postMessage(data,"https://localhost");parent.postMessage(data,"https://billix-seven.vercel.app")}function render(){if(!window.turnstile||widget!==null)return;try{widget=turnstile.render("#captcha",{sitekey:"0x4AAAAAAGrE9hTMZ1nYcbYo",theme:"dark",size:"flexible",callback:token=>send({type:"BILLIX_CAPTCHA_TOKEN",token}),"expired-callback":()=>send({type:"BILLIX_CAPTCHA_TOKEN",token:""}),"error-callback":()=>send({type:"BILLIX_CAPTCHA_ERROR"})})}catch(e){send({type:"BILLIX_CAPTCHA_ERROR"})}}window.addEventListener("message",e=>{if(e.data?.type==="BILLIX_CAPTCHA_RESET"&&widget!==null)turnstile.reset(widget)});let timer=setInterval(()=>{if(window.turnstile){clearInterval(timer);render()}},250);</script></body></html>
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:76px;background:#141619;color:#ddd;font:12px Arial,sans-serif}
+body{display:flex;align-items:center;justify-content:center;padding:5px;overflow:hidden}
+#captcha{min-height:60px;display:flex;align-items:center;justify-content:center;width:100%}
+#status{color:#d8bd69;text-align:center;line-height:1.4;padding:8px}
+#status.error{color:#ff9b9b}
+</style>
+<script>
+function turnstileLoaded(){window.__turnstileLoaded=true;renderCaptcha()}
+</script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=turnstileLoaded&render=explicit" async defer></script>
+</head>
+<body>
+<div id="captcha"><div id="status">Güvenlik doğrulaması yükleniyor…</div></div>
+<script>
+let widget=null;
+const status=document.getElementById("status");
+function send(data){
+  ["capacitor://localhost","http://localhost","https://localhost","https://billix-seven.vercel.app"].forEach(origin=>parent.postMessage(data,origin));
+}
+function fail(message){
+  status.textContent=message;
+  status.className="error";
+  send({type:"BILLIX_CAPTCHA_ERROR"});
+}
+function renderCaptcha(){
+  if(!window.turnstile||widget!==null)return;
+  try{
+    status.textContent="Robot doğrulaması hazırlanıyor…";
+    widget=turnstile.render("#captcha",{
+      sitekey:"0x4AAAAAAGrE9hTMZ1nYcbYo",
+      theme:"dark",
+      language:"tr",
+      size:"flexible",
+      callback:token=>{status.textContent="";send({type:"BILLIX_CAPTCHA_TOKEN",token})},
+      "expired-callback":()=>send({type:"BILLIX_CAPTCHA_TOKEN",token:""}),
+      "error-callback":()=>fail("Doğrulama başlatılamadı. İnternet bağlantını kontrol et.")
+    });
+  }catch(error){
+    console.error("Billix Turnstile render error",error);
+    fail("Doğrulama yüklenemedi. Lütfen tekrar dene.");
+  }
+}
+window.addEventListener("message",event=>{
+  if(event.data?.type==="BILLIX_CAPTCHA_RESET"&&widget!==null){
+    try{turnstile.reset(widget);status.textContent="Robot doğrulamasını tamamla."}catch(error){fail("Doğrulama yenilenemedi.")}
+  }
+});
+setTimeout(()=>{
+  if(!window.turnstile)fail("Güvenlik servisine ulaşılamadı. İnternet bağlantını kontrol et.");
+},12000);
+</script>
+</body>
+</html>
