@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="supported-color-schemes" content="dark">
+  <title>Billix — E-posta doğrulama</title>
+</head>
+<body style="margin:0;padding:0;background:#080808;color:#f5f5f5;font-family:Arial,Helvetica,sans-serif;">
+  <div style="display:none;font-size:1px;color:#080808;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">Billix hesabını doğrula ve işletme finansını yönetmeye başla.</div>
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#080808;">
+    <tr><td align="center" style="padding:34px 14px;">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;">
+        <tr><td align="center" style="padding:8px 0 24px;">
+          <table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr>
+            <td width="42" height="42" align="center" valign="middle" style="width:42px;height:42px;background:#fff500;border-radius:10px;color:#080808;font-size:27px;font-weight:900;">$</td>
+            <td style="padding-left:11px;color:#fff500;font-size:25px;font-weight:900;letter-spacing:2px;">BILLIX</td>
+          </tr></table>
+        </td></tr>
+        <tr><td style="padding:0 22px 8px;color:#fff500;font-size:22px;letter-spacing:2px;line-height:1.2;">〰〰〰〰〰〰〰</td></tr>
+        <tr><td style="padding:30px 28px 28px;background:#151515;border:1px solid #34320b;border-radius:16px;">
+          <div style="display:inline-block;padding:6px 10px;background:#292600;border:1px solid #5a5200;border-radius:20px;color:#fff500;font-size:11px;font-weight:700;letter-spacing:1px;">HOŞ GELDİN</div>
+          <h1 style="margin:20px 0 12px;color:#fff500;font-size:27px;line-height:1.2;">E-posta adresini doğrula</h1>
+          <p style="margin:0 0 22px;color:#dedede;font-size:15px;line-height:1.7;">Billix hesabını etkinleştirmek için e-posta adresinin sana ait olduğunu doğrulamamız gerekiyor. Devam etmek için aşağıdaki butona bas.</p>
+          <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 22px;"><tr>
+            <td align="center" bgcolor="#fff500" style="border-radius:9px;">
+              <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:15px 24px;color:#080808;text-decoration:none;font-size:15px;font-weight:800;">E-POSTAMI DOĞRULA&nbsp; →</a>
+            </td>
+          </tr></table>
+          <p style="margin:0 0 8px;color:#a9a9a9;font-size:12px;line-height:1.6;">Buton çalışmazsa bu bağlantıyı tarayıcına kopyala:</p>
+          <p style="margin:0;overflow-wrap:anywhere;word-break:break-word;"><a href="{{ .ConfirmationURL }}" style="color:#fff500;font-size:12px;line-height:1.6;">{{ .ConfirmationURL }}</a></p>
+        </td></tr>
+        <tr><td align="center" style="padding:20px 10px 0;color:#fff500;font-size:19px;letter-spacing:2px;">〰〰〰〰〰〰〰</td></tr>
+        <tr><td align="center" style="padding:15px 10px 0;color:#858585;font-size:11px;line-height:1.7;">BILLIX · Business Financial Management<br>İşletmenin kontrolü sende.</td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>
