@@ -563,7 +563,7 @@ $("deleteAccountForm").onsubmit=async e=>{
  e.preventDefault();
  const email=$("deleteAccountEmail").value.trim().toLowerCase(),phrase=$("deleteAccountPhrase").value.trim();
  if(email!==(user?.email||"").toLowerCase()){say("Girdiğin e-posta adresi hesabınla eşleşmiyor.");return}
- if(phrase!=="HESABIMI SİL"){say("Onay metnini tam olarak HESABIMI SİL şeklinde yaz.");return}
+ if(phrase!=="BILLIX-DELETE"){say("Onay metnini tam olarak BILLIX-DELETE şeklinde yaz.");return}
  const assurance=await db.auth.mfa.getAuthenticatorAssuranceLevel();if(assurance.error)throw assurance.error;
  if(assurance.data?.currentLevel!=="aal2"){say("Hesap silme için Authenticator doğrulamasını yeniden tamamlayarak giriş yap.");return}
  if(!confirm("Hesabın, işletmelerin ve finans kayıtların kalıcı olarak silinecek. Bu işlem geri alınamaz. Devam edilsin mi?"))return;
