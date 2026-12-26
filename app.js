@@ -47,6 +47,8 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const today=()=>new Date().toISOString().slice(0,10);
 function say(s){$("toast").textContent=s;$("toast").classList.add("show");clearTimeout(say.timer);say.timer=setTimeout(()=>$("toast").classList.remove("show"),3000)}
 function fail(e){let m=e?.message||"Bir hata oluştu.";if(/Invalid login credentials/i.test(m))m="E-posta veya şifre hatalı.";if(/Email not confirmed/i.test(m))m="Önce e-posta adresini doğrula.";say(m);console.error(e)}
+function showBillixLoading(){const el=$("billixLoading");if(el)el.classList.remove("hide")}
+function hideBillixLoading(){const el=$("billixLoading");if(el)el.classList.add("hide")}
 async function connect(){
  $("setup").classList.add("hide");
  $("auth").classList.add("hide");
@@ -67,7 +69,7 @@ async function connect(){
   return false;
  }
 }
-function showWelcome(){$("app").classList.add("hide");$("auth").classList.add("hide");$("welcomeModal").classList.remove("hide")}
+function showWelcome(){hideBillixLoading();$("app").classList.add("hide");$("auth").classList.add("hide");$("welcomeModal").classList.remove("hide")}
 $("welcomeContinue").onclick=async()=>{const b=$("welcomeContinue");b.disabled=true;try{$("welcomeModal").classList.add("hide");await beginRecoveryEnrollment()}catch(e){$("welcomeModal").classList.remove("hide");fail(e)}finally{b.disabled=false}};
 function passwordStrength(value){
  const p=String(value||"");
@@ -152,6 +154,7 @@ $("resetForm").onsubmit=async e=>{
 
 $("authForm").onsubmit=async e=>{
  e.preventDefault();
+ showBillixLoading();
  if(mode==="signup"){const strength=renderPasswordStrength("password","passwordStrength","passwordStrengthLabel","passwordStrengthHint");if(!strength||strength.level===0){say("Zayıf şifre kabul edilmiyor. En az orta güvenlikte bir şifre oluştur.");$("password").focus();return}}
  $("authSubmit").disabled=true;
  try{
@@ -162,7 +165,7 @@ $("authForm").onsubmit=async e=>{
   if(r.error)throw r.error;
   if(mode==="signup"&&!r.data.session){say("Kayıt başarılı. E-postanı doğrula, ardından giriş yap.");return}
   user=r.data.user;if(user?.user_metadata?.billix_welcome_pending){showWelcome();return}if(!(await enforceMfa()))return;await trackLoginAlert();await loadBusinesses();
- }catch(e){fail(e)}finally{$("authSubmit").disabled=false;resetCaptcha()}
+ }catch(e){fail(e)}finally{$("authSubmit").disabled=false;resetCaptcha();hideBillixLoading()}
 };
 
 
@@ -204,28 +207,32 @@ $("linkedinSignIn").onclick=async()=>{
 
 
 async function start(){
+ showBillixLoading();
  initCaptcha();
- if(!(await connect()))return;
- // Supabase recovery links return to this page with type=recovery in the URL hash.
- if(new URLSearchParams(window.location.hash.slice(1)).get("type")==="recovery")showRecoveryScreen();
- // Subscribe before getSession so the PASSWORD_RECOVERY event cannot be missed.
- db.auth.onAuthStateChange((ev,session)=>{
-  if(ev==="PASSWORD_RECOVERY")showRecoveryScreen();
-  if(ev==="SIGNED_OUT"&&!recoveryMode){
-   user=null;
-   $("app").classList.add("hide");
-   $("auth").classList.remove("hide");
+ try{
+  if(!(await connect()))return;
+  // Supabase recovery links return to this page with type=recovery in the URL hash.
+  if(new URLSearchParams(window.location.hash.slice(1)).get("type")==="recovery")showRecoveryScreen();
+  // Subscribe before getSession so the PASSWORD_RECOVERY event cannot be missed.
+  db.auth.onAuthStateChange((ev,session)=>{
+   if(ev==="PASSWORD_RECOVERY"){hideBillixLoading();showRecoveryScreen()}
+   if(ev==="SIGNED_OUT"&&!recoveryMode){
+    user=null;
+    $("app").classList.add("hide");
+    $("auth").classList.remove("hide");
+   }
+  });
+  const r=await db.auth.getSession();
+  if(r.error){fail(r.error);return}
+  if(r.data.session&&!recoveryMode){
+   user=r.data.session.user;
+   if(user?.user_metadata?.billix_welcome_pending){showWelcome();return}
+   if(!(await enforceMfa()))return;
+   await trackLoginAlert();
+   await loadBusinesses();
   }
- });
- const r=await db.auth.getSession();
- if(r.error){fail(r.error);return}
- if(r.data.session&&!recoveryMode){
-  user=r.data.session.user;
-  if(user?.user_metadata?.billix_welcome_pending){showWelcome();return}
-  if(!(await enforceMfa()))return;
-  await trackLoginAlert();
-  await loadBusinesses();
- }
+ }catch(e){fail(e)}
+ finally{hideBillixLoading()}
 }
 
 let mfaPendingFactor=null,mfaChallengeId=null;
