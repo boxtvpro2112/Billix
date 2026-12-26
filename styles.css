@@ -431,3 +431,11 @@ main{margin-left:0!important;margin-right:0!important}
 @media(prefers-reduced-motion:reduce){#sidebar,.sidebar-backdrop{transition:none!important}}
 html[dir="rtl"] #sidebar{inset:0 0 0 auto!important;border-left:0!important;border-right:1px solid #302a1d!important;border-radius:18px 0 0 18px;transform:translateX(110%)}
 html[dir="rtl"] #sidebar.open{transform:translateX(0)!important}
+
+
+/* Billix Supabase session and dashboard loading overlay */
+.billix-loading{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 42%,#19150a 0%,#090909 48%,#050505 100%);color:#ffe27a;}
+.billix-loading.hide{display:none!important}
+.billix-loading-content{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;font:700 13px Manrope,"DM Sans",sans-serif;letter-spacing:.04em;color:#ffe27a;text-shadow:0 0 16px #f5c54235}
+.billix-loading-gif{display:block;width:min(180px,48vw);height:min(180px,48vw);max-width:180px;max-height:180px;object-fit:contain;border:0;border-radius:14px}
+@media(prefers-reduced-motion:reduce){.billix-loading-content{transition:none}}
