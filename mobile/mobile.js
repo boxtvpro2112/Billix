@@ -12,7 +12,44 @@ function updateStrength(){const p=$("password").value,n=passwordScore(p),box=$("
 function notice(message){$("authNotice").textContent=message;$("authNotice").classList.remove("hidden")}
 function showMfa(){show("mfaScreen");$("mfaCode").value="";$("mfaCode").focus()}
 async function showSuccess(user){await openDashboard(user);}
-async function boot(){try{const res=await fetch("https://billix-seven.vercel.app/api/config",{cache:"no-store"});const cfg=await res.json();if(!res.ok||!cfg.url||!cfg.anonKey)throw new Error(cfg.error||"Billix bağlantısı kurulamadı.");db=createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});const s=await db.auth.getSession();if(s.data?.session){await continueAfterAuth(s.data.session.user);return} }catch(e){console.error(e);notice(e.message||"Bağlantı kurulamadı.")}}
+let resumeRefreshAt=0;
+async function refreshSessionOnResume(){
+ if(!db||document.visibilityState==="hidden"||Date.now()-resumeRefreshAt<12000)return;
+ resumeRefreshAt=Date.now();
+ try{
+  const current=await db.auth.getSession();
+  if(current.error)throw current.error;
+  const session=current.data?.session;
+  if(!session)return;
+  const expiresAt=Number(session.expires_at||0)*1000;
+  if(expiresAt&&expiresAt<Date.now()+5*60*1000){
+   const refreshed=await db.auth.refreshSession();
+   if(refreshed.error)throw refreshed.error;
+  }
+ }catch(error){console.warn("Oturum devam ettirme denemesi başarısız; yerel oturum korunuyor.",error)}
+}
+async function boot(){
+ try{
+  const res=await fetch("https://billix-seven.vercel.app/api/config",{cache:"no-store"});
+  const cfg=await res.json();
+  if(!res.ok||!cfg.url||!cfg.anonKey)throw new Error(cfg.error||"Billix bağlantısı kurulamadı.");
+  db=createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
+  const s=await db.auth.getSession();
+  if(s.data?.session){
+   const expiresAt=Number(s.data.session.expires_at||0)*1000;
+   if(expiresAt&&expiresAt<Date.now()+5*60*1000){
+    const refreshed=await db.auth.refreshSession();
+    if(refreshed.error)throw refreshed.error;
+    if(refreshed.data?.session)await continueAfterAuth(refreshed.data.session.user);
+    else await continueAfterAuth(s.data.session.user);
+   }else await continueAfterAuth(s.data.session.user);
+   return;
+  }
+ }catch(e){console.error(e);notice(e.message||"Bağlantı kurulamadı.")}
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refreshSessionOnResume()});
+window.addEventListener("pageshow",refreshSessionOnResume);
+window.addEventListener("resume",refreshSessionOnResume);
 window.addEventListener("message",e=>{if(!["capacitor://localhost","http://localhost","https://localhost","https://billix-seven.vercel.app"].includes(e.origin))return;if(e.data?.type==="BILLIX_CAPTCHA_TOKEN"){captchaToken=e.data.token||"";captchaReady=!!captchaToken}if(e.data?.type==="BILLIX_CAPTCHA_ERROR"){captchaReady=false;toast("Robot doğrulaması yüklenemedi.")}});
 $("password").addEventListener("input",updateStrength);
 $("next").onclick=()=>{if(step<2){step++;render()}else openAuth()};$("back").onclick=()=>{if(step){step--;render()}};$("skip").onclick=openAuth;
