@@ -481,3 +481,9 @@ html[dir="rtl"] #sidebar.open{transform:translateX(0)!important}
 @media(max-width:900px){.loading-shell{grid-template-columns:190px minmax(0,1fr)}.loading-sidebar{padding:22px 13px}.loading-main{padding:24px 18px}.loading-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.loading-panels{grid-template-columns:1fr}.loading-panel{min-height:220px}}
 @media(max-width:600px){.loading-shell{display:block}.loading-sidebar{display:none}.loading-main{padding:20px 14px}.loading-header{padding-bottom:17px}.loading-header-actions i{width:32px;height:32px}.loading-welcome{margin:22px 0 16px}.loading-welcome-title{width:190px}.loading-metrics{gap:9px}.loading-card{padding:15px 12px}.loading-card b{height:20px}.loading-panels{gap:10px;margin-top:10px}.loading-panel{padding:15px;min-height:190px}.loading-chart{height:130px}.loading-recent{display:none}.loading-status{margin-top:22px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){.loading-spinner{animation:none}}
+
+
+/* Original Billix loading GIF inside dashboard-style startup screen */
+.billix-dashboard-loading .loading-status{flex-direction:column;gap:8px;margin-top:16px}
+.billix-dashboard-loading .loading-gif{display:block;width:108px;height:108px;max-width:30vw;object-fit:contain;border:0;border-radius:12px}
+@media(max-width:600px){.billix-dashboard-loading .loading-gif{width:88px;height:88px}}
