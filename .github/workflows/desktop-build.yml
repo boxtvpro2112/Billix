@@ -36,10 +36,26 @@ jobs:
         with:
           python-version: '3.x'
 
-      - name: Convert app icon to RGBA PNG
+      - name: Generate Tauri icon formats
         run: |
           python -m pip install --disable-pip-version-check Pillow
-          python -c "from PIL import Image; p='src-tauri/icons/icon.png'; im=Image.open(p).convert('RGBA'); im.save(p, format='PNG'); print('Icon converted to RGBA:', im.size)"
+          python - <<'PY'
+          from PIL import Image, ImageOps
+          from pathlib import Path
+
+          icons = Path("src-tauri/icons")
+          icons.mkdir(parents=True, exist_ok=True)
+          source = Image.open(icons / "icon.png").convert("RGBA")
+          # App icons must be square. Fit the complete logo on a transparent square canvas.
+          side = max(source.width, source.height)
+          square = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+          square.alpha_composite(source, ((side - source.width) // 2, (side - source.height) // 2))
+          square.save(icons / "icon.png", format="PNG")
+          for size, filename in [(32, "32x32.png"), (128, "128x128.png"), (256, "128x128@2x.png")]:
+              square.resize((size, size), Image.Resampling.LANCZOS).save(icons / filename, format="PNG")
+          square.resize((256, 256), Image.Resampling.LANCZOS).save(icons / "icon.ico", format="ICO")
+          print("Generated RGBA square icon set:", square.size)
+          PY
 
       - name: Install Linux dependencies
         if: runner.os == 'Linux'
