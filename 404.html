@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#050505">
+  <meta name="robots" content="noindex, nofollow">
+  <title>404 — Sayfa Bulunamadı | Billix</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/billix-logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--yellow:#ffd65a;--muted:#999}
+    *{box-sizing:border-box}
+    html,body{min-height:100%;margin:0}
+    body{min-height:100vh;min-height:100svh;display:grid;place-items:center;overflow:hidden;padding:24px;background:#050505;color:#f5f5f5;font-family:"DM Sans",sans-serif}
+    .page{position:relative;z-index:1;width:min(100%,560px);text-align:center}
+    .brand{display:inline-flex;align-items:center;gap:10px;margin-bottom:42px;color:#fff;text-decoration:none;font:800 25px Manrope,sans-serif;letter-spacing:-.8px}
+    .brand img{width:42px;height:42px;object-fit:contain}
+    .code{margin:0;color:var(--yellow);font:800 clamp(104px,27vw,190px)/.9 Manrope,sans-serif;letter-spacing:-.09em;text-shadow:0 0 55px #ffd65a20}
+    .line{width:64px;height:4px;margin:27px auto;border-radius:10px;background:var(--yellow)}
+    h1{margin:0;font:800 clamp(23px,5vw,32px) Manrope,sans-serif;letter-spacing:-.8px}
+    .description{max-width:390px;margin:13px auto 27px;color:var(--muted);font-size:14px;line-height:1.8}
+    .home{display:inline-flex;min-height:48px;align-items:center;justify-content:center;gap:9px;padding:0 21px;border:0;border-radius:12px;background:linear-gradient(120deg,#ffe27a,#d99b00);color:#171100;text-decoration:none;font-size:13px;font-weight:800;transition:transform .2s,box-shadow .2s}
+    .home:hover{transform:translateY(-2px);box-shadow:0 8px 28px #f5c54230}
+    .hint{margin-top:25px;color:#666;font-size:11px}
+    .glow{position:fixed;width:360px;height:360px;border-radius:50%;background:#f5c542;filter:blur(150px);opacity:.055;pointer-events:none}
+    .glow.one{top:-230px;left:-150px}.glow.two{right:-220px;bottom:-250px}
+    @media(max-width:480px){.brand{margin-bottom:35px}.description{font-size:13px}.hint{margin-top:21px}}
+    @media(prefers-reduced-motion:reduce){.home{transition:none}}
+  </style>
+</head>
+<body>
+  <div class="glow one" aria-hidden="true"></div>
+  <div class="glow two" aria-hidden="true"></div>
+  <main class="page">
+    <a class="brand" href="/" aria-label="Billix ana sayfa">
+      <img src="/assets/billix-logo.svg" alt="">
+      <span>billix</span>
+    </a>
+    <p class="code" aria-label="Hata kodu 404">404</p>
+    <div class="line" aria-hidden="true"></div>
+    <h1>Bu sayfa bulunamadı.</h1>
+    <p class="description">Aradığın sayfa taşınmış, silinmiş veya hiç var olmamış olabilir. Merak etme, Billix ana sayfasına dönebilirsin.</p>
+    <a class="home" href="/">← Ana sayfaya dön</a>
+    <p class="hint">BILLIX · İşletmenin kontrolü sende.</p>
+  </main>
+</body>
+</html>
