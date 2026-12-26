@@ -35,3 +35,26 @@
 .dashboard{padding:8px 16px 82px}.dash-header{height:36px}.dash-business{margin:8px 0 12px;padding:8px 12px}
 .balance-card{min-height:112px;padding:14px}.balance-card strong{font-size:26px;margin:5px 0}.dash-metrics{margin:8px 0 14px}.bottom-nav{padding-top:5px}
 }
+
+/* Landscape dashboard layout: keep the financial overview usable on tablets. */
+@media (orientation:landscape) and (min-width:650px){
+  .dashboard{width:100%;max-width:1280px;padding:12px 30px calc(env(safe-area-inset-bottom) + 84px)}
+  .dash-header{height:44px}
+  .dash-business{margin:12px 0 18px}
+  #dashContent{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;column-gap:22px;row-gap:14px}
+  #dashContent>.dash-welcome,#dashContent>.dash-period,#dashContent>.balance-card,#dashContent>.dash-metrics{grid-column:1/-1}
+  #dashContent>.dash-welcome{grid-row:1}
+  #dashContent>.dash-period{grid-row:2}
+  #dashContent>.balance-card{grid-row:3}
+  #dashContent>.dash-metrics{grid-row:4;margin:0 0 6px}
+  #dashContent>.dash-section-title{grid-column:1;grid-row:5;align-self:center}
+  #dashContent>#dashRecent{grid-column:2;grid-row:5 / span 2;align-self:start}
+  #dashContent>.dash-quick{grid-column:1;grid-row:6;align-self:start;margin-top:0}
+  .dash-page{max-width:1120px;margin:0 auto;padding-top:16px}
+  #dashTransactions .dash-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  #dashReports{max-width:900px}
+  #dashSettings{max-width:760px}
+  .dash-modal{align-items:center}
+  .dash-modal-card{border-radius:20px}
+  .bottom-nav{left:50%;right:auto;width:min(780px,82vw);transform:translateX(-50%);border:1px solid #ffffff18;border-radius:18px 18px 0 0}
+}
