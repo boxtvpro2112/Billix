@@ -39,8 +39,26 @@ Billix, işletmelerin gelir, gider ve net sonuçlarını takip etmesi için haz�
 
 Kalemin birim fiyatını değiştirmek yalnızca yeni işlemleri etkiler. Eski işlemler kendi birim fiyatını ve toplamını saklar.
 
+
+
+## 4. Windows ve Linux masaüstü uygulaması
+
+Billix masaüstü sürümü Tauri 2 ve sistem WebView altyapısını kullanır. Uygulama, güncel Billix web sürümünü ayrı bir masaüstü penceresinde açar; finans verileri ve oturum yönetimi mevcut Supabase altyapısında kalır.
+
+- **Windows:** NSIS kurulum paketi (.exe)
+- **Linux:** Debian paketi (.deb) ve AppImage
+- Kaynak yapılandırma: `src-tauri/`
+- Masaüstü başlangıç dosyası: `desktop/index.html`
+- Otomatik derleme: `.github/workflows/desktop-build.yml`
+
+GitHub deposunda **Actions → Billix Desktop Builds → Run workflow** yoluyla iki platform için derlemeyi başlat. Tamamlandığında Windows ve Linux kurulum dosyaları ilgili workflow çalışmasının **Artifacts** bölümünde bulunur.
+
+Linux sürümünde WebKitGTK 4.1 sistem kütüphaneleri gerekir. Windows sürümünde Microsoft WebView2 Runtime kullanılır; güncel Windows 10/11 sistemlerinde genellikle hazır bulunur.
+
+**Not:** Masaüstü sürümü şu anda Billix'in web uygulamasını çevrimiçi yükler; internet bağlantısı gerekir. E-posta/şifre girişi mevcut web akışını kullanır. Google ve LinkedIn sağlayıcıları gömülü WebView ortamlarında kısıtlama uygulayabildiğinden masaüstü OAuth yönlendirmesi ayrıca test edilmelidir.
+
 ## Dosyalar
-- `index.html` — arayüz
+- `index.html` — web arayüzü
 - `styles.css` — responsive tasarım
 - `app.js` — uygulama ve Supabase bağlantısı
 - `supabase-schema.sql` — tablolar ve RLS politikaları
