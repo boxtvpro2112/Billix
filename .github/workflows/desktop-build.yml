@@ -31,6 +31,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Setup Python for icon conversion
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Convert app icon to RGBA PNG
+        run: |
+          python -m pip install --disable-pip-version-check Pillow
+          python -c "from PIL import Image; p='src-tauri/icons/icon.png'; im=Image.open(p).convert('RGBA'); im.save(p, format='PNG'); print('Icon converted to RGBA:', im.size)"
+
       - name: Install Linux dependencies
         if: runner.os == 'Linux'
         run: |
