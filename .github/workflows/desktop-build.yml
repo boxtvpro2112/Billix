@@ -40,7 +40,7 @@ jobs:
         shell: bash
         run: |
           python -m pip install --disable-pip-version-check Pillow
-          python -c "from PIL import Image, ImageOps; from pathlib import Path; p=Path('src-tauri/icons'); p.mkdir(parents=True, exist_ok=True); im=Image.open(p/'icon.png').convert('RGBA'); sq=ImageOps.pad(im, (512,512), method=Image.Resampling.LANCZOS, color=(0,0,0,0)); sq.save(p/'icon.png', format='PNG'); [sq.resize((n,n), Image.Resampling.LANCZOS).save(p/name, format='PNG') for n,name in [(32,'32x32.png'),(128,'128x128.png'),(256,'128x128@2x.png')]]; sq.save(p/'icon.ico', format='ICO', sizes=[(16,16),(32,32),(48,48),(64,64),(128,128),(256,256)]); print('Generated 512x512 RGBA square icon and Windows ICO')"
+          python -c "from PIL import Image, ImageOps; from pathlib import Path; p=Path('src-tauri/icons'); p.mkdir(parents=True, exist_ok=True); im=Image.open(p/'icon.png').convert('RGBA'); sq=ImageOps.pad(im, (512,512), method=Image.Resampling.LANCZOS, color=(0,0,0,0)); sq.save(p/'icon.png', format='PNG'); [sq.resize((n,n), Image.Resampling.LANCZOS).save(p/name, format='PNG') for n,name in [(32,'32x32.png'),(128,'128x128.png'),(256,'128x128@2x.png'),(512,'512x512.png')]]; sq.save(p/'icon.ico', format='ICO', sizes=[(16,16),(32,32),(48,48),(64,64),(128,128),(256,256)]); print('Generated 512x512 RGBA square icon and Windows ICO')"
 
       - name: Install Linux dependencies
         if: runner.os == 'Linux'
