@@ -487,3 +487,10 @@ html[dir="rtl"] #sidebar.open{transform:translateX(0)!important}
 .billix-dashboard-loading .loading-status{flex-direction:column;gap:8px;margin-top:16px}
 .billix-dashboard-loading .loading-gif{display:block;width:108px;height:108px;max-width:30vw;object-fit:contain;border:0;border-radius:12px}
 @media(max-width:600px){.billix-dashboard-loading .loading-gif{width:88px;height:88px}}
+
+
+/* Minimal black startup screen: centered original GIF and loading text */
+#billixLoading.billix-loading{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;width:100%;min-height:100vh;min-height:100dvh;margin:0;padding:20px;background:#000;color:#fff}
+#billixLoading .loading-center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+#billixLoading .loading-gif{display:block;width:112px;height:112px;max-width:34vw;max-height:34vw;object-fit:contain;border:0;border-radius:0}
+#billixLoading .loading-center span{color:#fff;font:500 14px 'DM Sans',sans-serif;letter-spacing:.2px}
