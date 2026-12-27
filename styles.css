@@ -494,3 +494,22 @@ html[dir="rtl"] #sidebar.open{transform:translateX(0)!important}
 #billixLoading .loading-center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
 #billixLoading .loading-gif{display:block;width:112px;height:112px;max-width:34vw;max-height:34vw;object-fit:contain;border:0;border-radius:0}
 #billixLoading .loading-center span{color:#fff;font:500 14px 'DM Sans',sans-serif;letter-spacing:.2px}
+
+
+/* Public Android app download CTA on the sign-in screen */
+.mobile-download-cta{
+  display:inline-flex;align-items:center;gap:12px;margin:18px auto 8px;
+  padding:11px 18px;border:1px solid #725817;border-radius:13px;
+  background:linear-gradient(135deg,#211b0b,#101010);color:#ffe27a;
+  text-decoration:none;text-align:left;box-shadow:0 8px 24px #0006;
+  transition:transform .18s,border-color .18s,box-shadow .18s;
+}
+.mobile-download-cta:hover{transform:translateY(-2px);border-color:#f5c542;box-shadow:0 0 0 3px #f5c54218,0 10px 28px #0008}
+.mobile-download-icon{
+  display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;
+  border-radius:11px;background:#f5c542;color:#111;font-size:25px;font-weight:900;
+}
+.mobile-download-cta strong{display:block;font:800 13px Manrope,"DM Sans",sans-serif}
+.mobile-download-cta small{display:block;margin-top:4px;color:#b7a66d;font-size:10px;letter-spacing:.3px}
+.mobile-download-cta:focus-visible{outline:2px solid #ffe27a;outline-offset:3px}
+@media(max-width:600px){.mobile-download-cta{margin-top:14px;padding:10px 15px}.mobile-download-icon{width:35px;height:35px;flex-basis:35px}}
