@@ -31,17 +31,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Python for icon conversion
+      - name: Setup Node for SVG icon rendering
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Python for icon formats
         uses: actions/setup-python@v5
         with:
           python-version: '3.x'
 
-      - name: Generate clean Billix icon formats
+      - name: Generate desktop icons from the Billix monogram
         shell: bash
         run: |
-          python -m pip install --disable-pip-version-check Pillow CairoSVG
-          python -c "import cairosvg; cairosvg.svg2png(url='src-tauri/icons/icon.svg',write_to='src-tauri/icons/icon.png',output_width=512,output_height=512)"
-          python -c "from PIL import Image; from pathlib import Path; p=Path('src-tauri/icons'); im=Image.open(p/'icon.png').convert('RGBA'); [im.resize((n,n),Image.Resampling.LANCZOS).save(p/name) for n,name in [(32,'32x32.png'),(128,'128x128.png'),(256,'128x128@2x.png'),(512,'512x512.png')]]; im.save(p/'icon.ico',format='ICO',sizes=[(16,16),(32,32),(48,48),(64,64),(128,128),(256,256)]); print('Billix B monogram icons generated')"
+          npm install --no-save sharp
+          node -e "require('sharp')('src-tauri/icons/icon.svg').resize(512,512).png().toFile('src-tauri/icons/icon.png').then(()=>console.log('Rendered official Billix SVG monogram'))"
+          python -m pip install --disable-pip-version-check Pillow
+          python -c "from PIL import Image; from pathlib import Path; p=Path('src-tauri/icons'); im=Image.open(p/'icon.png').convert('RGBA'); im.save(p/'icon.png'); [im.resize((n,n), Image.Resampling.LANCZOS).save(p/name, format='PNG') for n,name in [(32,'32x32.png'),(128,'128x128.png'),(256,'128x128@2x.png'),(512,'512x512.png')]]; im.save(p/'icon.ico', format='ICO', sizes=[(16,16),(32,32),(48,48),(64,64),(128,128),(256,256)]); print('Generated Windows and Linux icon formats')"
 
       - name: Install Linux dependencies
         if: runner.os == 'Linux'
